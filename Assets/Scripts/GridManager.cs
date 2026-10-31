@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class GridManager : MonoBehaviour
 {
@@ -9,11 +10,13 @@ public class GridManager : MonoBehaviour
 
     private Node[,] grid;
 
-    void Awake() {
+    void Awake() 
+    {
         CreateGrid();
     }
 
-    void CreateGrid() {
+    void CreateGrid() 
+    {
         grid = new Node[gridWidth, gridHeight];
 
         Vector3 origin = transform.position;
@@ -52,6 +55,33 @@ public class GridManager : MonoBehaviour
         int z = Mathf.FloorToInt(localPosition.z / cellSize);
 
         return GetNode(x, z);
+    }
+
+    public List<Node> GetNodeNeighbours(Node node)
+    {
+        List<Node> neigbours = new List<Node>();
+
+        // Check all surronding cells
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int z = -1; z <= 1; z++)
+            {
+                // Skip the current node
+                if (x == 0 && z == 0) continue;
+
+                int neigbourX = node.x + x;
+                int neigbourZ = node.z + z;
+
+                Node neighbour = GetNode(neigbourX, neigbourZ);
+
+                if (neighbour != null)
+                {
+                    neigbours.Add(neighbour);
+                }
+            }
+        }
+
+        return neigbours;
     }
 
     void OnDrawGizmos()

@@ -2,10 +2,18 @@ using UnityEngine;
 
 public class Node
 {
+    // MOVE PATH ELEMENTS INTO A PATHNODE CLASS after
     public int x;
     public int z;
 
     public Vector3 worldPosition;
+
+    public float gCost; // Actual Distance from the Start
+    public float hCost; // Heuristic Estimate to Goal
+
+    public Node parent;
+
+    // Will track walkability, cost multiplier, and dynamic occupancy later
 
     public Node(Vector3 worldPosition, int x, int z)
     {
@@ -13,5 +21,10 @@ public class Node
 
         this.x = x;
         this.z = z;
+    }
+
+    public float FCost()
+    {
+        return gCost + hCost;
     }
 }
