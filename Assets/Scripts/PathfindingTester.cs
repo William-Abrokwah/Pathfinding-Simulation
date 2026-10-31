@@ -6,6 +6,7 @@ public class PathfindingTester : MonoBehaviour
 {
     [Header("References")]
     public AStar aStar;
+    public AgentController agent;
     public Transform startPoint;
     public Transform targetPoint;
 
@@ -29,9 +30,14 @@ public class PathfindingTester : MonoBehaviour
         path = aStar.FindPath(startPoint.position, targetPoint.position);
 
         if (path != null)
+        {
             Debug.Log("Path found! Number of nodes: " + path.Count);
+            agent.SetPath(path);
+        } 
         else
+        {
             Debug.LogWarning("No path found!");
+        }
     }
 
     void OnDrawGizmos()
