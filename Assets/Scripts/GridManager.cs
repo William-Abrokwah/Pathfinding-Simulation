@@ -1,0 +1,91 @@
+using UnityEngine;
+
+public class GridManager : MonoBehaviour
+{
+    [Header("Grid Settings")]
+    public int gridWidth = 20;
+    public int gridHeight = 20;
+    public float cellSize = 1f;
+
+    private Node[,] grid;
+
+    void Awake() {
+        CreateGrid();
+    }
+
+    void CreateGrid() {
+        grid = new Node[gridWidth, gridHeight];
+
+        Vector3 origin = transform.position;
+
+        for (int x = 0; x < gridWidth; x++)
+        {
+            for (int z = 0; z < gridHeight; z++)
+            {
+                // center of cell
+                Vector3 worldPosition = origin + new Vector3(
+                    x * cellSize + cellSize / 2f,
+                    0,
+                    z * cellSize + cellSize / 2f
+                );
+
+                grid[x, z] = new Node(worldPosition, x, z);
+            }
+        }
+    }
+
+    public Node GetNode(int x, int z)
+    {
+        if (x < 0 || x >= gridWidth||
+            z < 0 || z >= gridHeight)
+        {
+            return null;
+        }
+        return grid[x, z];
+    }
+
+    public Node GetNodeFromWorldPosition(Vector3 worldPosition)
+    {
+        Vector3 localPosition = worldPosition - transform.position;
+
+        int x = Mathf.FloorToInt(localPosition.x / cellSize);
+        int z = Mathf.FloorToInt(localPosition.z / cellSize);
+
+        return GetNode(x, z);
+    }
+
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.green;
+
+        Vector3 origin = transform.position;
+
+        // Draw vertical grid lines
+        for (int x = 0; x <= gridWidth; x++)
+        {
+            Vector3 start = origin + new Vector3(
+                x * cellSize, 0.05f, 0
+            );
+
+            Vector3 end = origin + new Vector3(
+                x * cellSize, 0.05f, gridHeight * cellSize
+            );
+
+            Gizmos.DrawLine(start, end);
+        }
+
+        // Draw horizontal grid lines
+        for (int z = 0; z <= gridHeight; z++)
+        {
+            Vector3 start = origin + new Vector3(
+                0, 0.05f, z * cellSize
+            );
+
+            Vector3 end = origin + new Vector3(
+                gridWidth * cellSize, 0.05f, z * cellSize
+            );
+
+            Gizmos.DrawLine(start, end);
+        }
+    }
+}
