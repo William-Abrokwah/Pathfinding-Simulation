@@ -7,6 +7,7 @@ public class PathfindingTester : MonoBehaviour
     [Header("References")]
     public AStar aStar;
     public AgentController agent;
+    public GridManager gridManager;
     public Transform startPoint;
     public Transform targetPoint;
 
@@ -33,7 +34,7 @@ public class PathfindingTester : MonoBehaviour
         {
             Debug.Log("Path found! Number of nodes: " + path.Count);
             agent.SetPath(path);
-        } 
+        }
         else
         {
             Debug.LogWarning("No path found!");
@@ -42,6 +43,35 @@ public class PathfindingTester : MonoBehaviour
 
     void OnDrawGizmos()
     {
+        if (gridManager == null || gridManager.grid == null)
+            return;
+
+        // Draw obstacle cells
+        Gizmos.color = Color.red;
+
+        for (int x = 0; x < gridManager.gridWidth; x++)
+        {
+            for (int z = 0; z < gridManager.gridHeight; z++)
+            {
+                Node node = gridManager.GetNode(x, z);
+
+                if (node != null && !node.isWalkable)
+                {
+                    Vector3 position = node.worldPosition;
+
+                    Gizmos.DrawCube(
+                        position,
+                        new Vector3(
+                            gridManager.cellSize * 0.9f,
+                            0.1f,
+                            gridManager.cellSize * 0.9f
+                        )
+                    );
+                }
+            }
+        }
+
+        // Draw calculated path
         if (path == null) return;
 
         Gizmos.color = Color.yellow;
@@ -49,6 +79,7 @@ public class PathfindingTester : MonoBehaviour
         for (int i = 0; i < path.Count; i++)
         {
             Vector3 position = path[i].worldPosition + Vector3.up * 0.1f;
+
             Gizmos.DrawSphere(position, 0.15f);
 
             if (i > 0)

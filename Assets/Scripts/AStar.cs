@@ -13,6 +13,9 @@ public class AStar : MonoBehaviour
         if (startNode == null || targetNode == null)
             return null;
 
+        if (!startNode.isWalkable || !targetNode.isWalkable)
+            return null;
+
         ResetAllNodeInfo();
 
         List<Node> fringe = new List<Node>();
@@ -42,6 +45,9 @@ public class AStar : MonoBehaviour
 
             foreach (Node neighbour in gridManager.GetNodeNeighbours(currentNode))
             {
+                if(!neighbour.isWalkable)
+                    continue;
+                
                 float tempGCostToNeighbour = currentNode.gCost + CalculateDistance(currentNode, neighbour);
 
                 if (tempGCostToNeighbour < neighbour.gCost)

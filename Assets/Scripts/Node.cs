@@ -13,7 +13,9 @@ public class Node
 
     public Node parent;
 
-    // Will track walkability, cost multiplier, and dynamic occupancy later
+    public bool isWalkable;
+
+    // Will track cost multiplier, and dynamic occupancy later
 
     public Node(Vector3 worldPosition, int x, int z)
     {
@@ -21,6 +23,8 @@ public class Node
 
         this.x = x;
         this.z = z;
+        
+        isWalkable = true;
     }
 
     public float FCost()
