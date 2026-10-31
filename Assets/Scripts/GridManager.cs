@@ -13,15 +13,6 @@ public class GridManager : MonoBehaviour
     void Awake() 
     {
         CreateGrid();
-
-        GetNode(5, 0).isWalkable = false;
-        GetNode(5, 1).isWalkable = false;
-        GetNode(5, 2).isWalkable = false;
-        GetNode(5, 3).isWalkable = false;
-        GetNode(5, 4).isWalkable = false;
-        GetNode(5, 5).isWalkable = false;
-        GetNode(5, 6).isWalkable = false;
-        GetNode(5, 7).isWalkable = false;
     }
 
     void CreateGrid() 

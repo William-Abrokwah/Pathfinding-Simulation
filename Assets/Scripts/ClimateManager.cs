@@ -1,0 +1,88 @@
+using UnityEngine;
+using System.Collections.Generic;
+
+public class ClimateManager : MonoBehaviour
+{
+    [Header("References")]
+    public GridManager gridManager;
+    public ClimateRegion climateRegionPrefab;
+
+    [Header("Spawning")]
+    public int numberOfRegions = 10;
+    public float minRadius = 1f;
+    public float maxRadius = 3f;
+
+    private List<ClimateRegion> climateRegions = new List<ClimateRegion>();
+
+    void Start()
+    {
+        SpawnClimateRegions();
+    }
+
+    // Need to make them not clip into each other
+    void SpawnClimateRegions()
+    {
+        Vector3 firstNode = gridManager.grid[0, 0].worldPosition;
+        Vector3 lastNode = gridManager.grid[
+            gridManager.gridWidth - 1,
+            gridManager.gridHeight - 1
+        ].worldPosition;
+
+        // Area Bounds
+        float minX = Mathf.Min(firstNode.x, lastNode.x);
+        float maxX = Mathf.Max(firstNode.x, lastNode.x);
+        float minZ = Mathf.Min(firstNode.z, lastNode.z);
+        float maxZ = Mathf.Max(firstNode.z, lastNode.z);
+
+         for (int i = 0; i < numberOfRegions; i++)
+        {
+            // Random climate type
+            ClimateType type = (ClimateType)Random.Range(0, 4);
+
+            // Random polygon shape and size
+            int sides = Random.Range(3, 7); // 3, 4, 5, or 6
+            float radius = Random.Range(minRadius, maxRadius);
+
+            // Random position inside the grid
+            float x = Random.Range(minX, maxX);
+            float z = Random.Range(minZ, maxZ);
+
+            Vector3 position = new Vector3(x, firstNode.y + 0.1f, z);
+
+            // Spawn region
+            ClimateRegion region = Instantiate(
+                climateRegionPrefab,
+                position,
+                Quaternion.identity,
+                transform
+            );
+
+            region.Initialize(type, sides, radius, GetClimateColor(type));
+
+            climateRegions.Add(region);
+        }
+
+        Debug.Log("Spawned " + climateRegions.Count + " climate regions.");
+    }
+
+    Color GetClimateColor(ClimateType type)
+    {
+        switch (type)
+        {
+            case ClimateType.Flood:
+                return Color.blue;
+
+            case ClimateType.Desert:
+                return Color.yellow;
+
+            case ClimateType.Plants:
+                return Color.green;
+
+            case ClimateType.Fire:
+                return Color.red;
+
+            default:
+                return Color.white;
+        }
+    }
+}
