@@ -15,6 +15,7 @@ public class Node
 
     public bool isWalkable;
     public bool isOnFire;
+    public bool isInClimateRegion;
     public float costMultiplier;
 
     // Will track dynamic occupancy later
@@ -28,6 +29,7 @@ public class Node
         
         isWalkable = true;
         isOnFire = false;
+        isInClimateRegion = false;
         costMultiplier = 1f;
     }
 

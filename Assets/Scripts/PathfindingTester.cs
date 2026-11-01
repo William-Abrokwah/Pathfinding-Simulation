@@ -47,10 +47,31 @@ public class PathfindingTester : MonoBehaviour
 
                 if (node != null && !node.isWalkable)
                 {
-                    Vector3 position = node.worldPosition;
-
                     Gizmos.DrawCube(
-                        position,
+                        node.worldPosition,
+                        new Vector3(
+                            gridManager.cellSize * 0.9f,
+                            0.1f,
+                            gridManager.cellSize * 0.9f
+                        )
+                    );
+                }
+            }
+        }
+
+        // Draw climate region cells
+        Gizmos.color = new Color(1f, 0.4f, 0.7f, 1f);
+
+        for (int x = 0; x < gridManager.gridWidth; x++)
+        {
+            for (int z = 0; z < gridManager.gridHeight; z++)
+            {
+                Node node = gridManager.GetNode(x, z);
+
+                if (node != null && node.isInClimateRegion)
+                {
+                    Gizmos.DrawCube(
+                        node.worldPosition,
                         new Vector3(
                             gridManager.cellSize * 0.9f,
                             0.1f,

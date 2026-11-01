@@ -144,6 +144,7 @@ public class ClimateManager : MonoBehaviour
         {
             node.isOnFire = false;
             node.costMultiplier = 1f;
+            node.isInClimateRegion = false;
         }
 
         // Apply active region effects
@@ -153,6 +154,8 @@ public class ClimateManager : MonoBehaviour
             {
                 if (region.ContainsPoint(node.worldPosition))
                 {
+                    node.isInClimateRegion = true;
+                    
                     switch(region.regionType)
                     {
                         case ClimateType.Fire:
