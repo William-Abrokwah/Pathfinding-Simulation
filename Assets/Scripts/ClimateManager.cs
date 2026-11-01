@@ -12,6 +12,8 @@ public class ClimateManager : MonoBehaviour
     public float minRadius = 1f;
     public float maxRadius = 3f;
 
+   
+
     private List<ClimateRegion> climateRegions = new List<ClimateRegion>();
 
     void Start()
@@ -34,7 +36,9 @@ public class ClimateManager : MonoBehaviour
         float minZ = Mathf.Min(firstNode.z, lastNode.z);
         float maxZ = Mathf.Max(firstNode.z, lastNode.z);
 
-         for (int i = 0; i < numberOfRegions; i++)
+        int maxAttempts = 100;
+
+        for (int i = 0; i < numberOfRegions; i++)
         {
             // Random climate type
             ClimateType type = (ClimateType)Random.Range(0, 4);
@@ -43,11 +47,47 @@ public class ClimateManager : MonoBehaviour
             int sides = Random.Range(3, 7); // 3, 4, 5, or 6
             float radius = Random.Range(minRadius, maxRadius);
 
-            // Random position inside the grid
-            float x = Random.Range(minX, maxX);
-            float z = Random.Range(minZ, maxZ);
+            bool validPosition = false;
+            Vector3 position = Vector3.zero;
+            
+            // Finding a position without overlapping other regions
+            for (int attempt = 0; attempt < maxAttempts; attempt++)
+            {
+                // Random position inside the grid
+                float x = Random.Range(minX, maxX);
+                float z = Random.Range(minZ, maxZ);
 
-            Vector3 position = new Vector3(x, firstNode.y + 0.1f, z);
+                position = new Vector3(x, firstNode.y + 0.1f, z);
+
+                validPosition = true;
+                foreach (ClimateRegion existingRegion in climateRegions)
+                {
+                    float distance = Vector2.Distance(
+                        new Vector2(position.x, position.z),
+                        new Vector2(
+                            existingRegion.transform.position.x,
+                            existingRegion.transform.position.z
+                        )
+                    );
+
+                    float minDistance = radius + existingRegion.radius;
+
+                    if (distance < minDistance)
+                    {
+                        validPosition = false;
+                        break;
+                    }
+                }
+
+                if (validPosition)
+                    break;
+            }
+
+            if (!validPosition)
+            {
+                Debug.LogWarning("Could not find a valid position for climate region " + i);
+                continue;
+            }
 
             // Spawn region
             ClimateRegion region = Instantiate(
