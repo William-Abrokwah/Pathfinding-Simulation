@@ -105,6 +105,7 @@ public class ClimateManager : MonoBehaviour
         ApplyClimateRegions();
     }
 
+    // Change to only make Fire regions as obstacles
     public void ApplyClimateRegions()
     {
         foreach (Node node in gridManager.grid)
@@ -113,7 +114,25 @@ public class ClimateManager : MonoBehaviour
             {
                 if (region.ContainsPoint(node.worldPosition))
                 {
-                    node.isWalkable = false;
+                    switch(region.regionType)
+                    {
+                        case ClimateType.Fire:
+                            node.isWalkable = false;
+                            break;
+
+                        case ClimateType.Flood:
+                            node.costMultiplier = 4f;
+                            break;
+
+                        case ClimateType.Desert:
+                            node.costMultiplier = 2f;
+                            break;
+
+                        case ClimateType.Plants:
+                            node.costMultiplier = 0.67f;
+                            break;
+                    }
+
                     break;
                 }
             }

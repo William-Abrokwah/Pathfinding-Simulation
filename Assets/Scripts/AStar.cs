@@ -48,7 +48,7 @@ public class AStar : MonoBehaviour
                 if(!neighbour.isWalkable)
                     continue;
                 
-                float tempGCostToNeighbour = currentNode.gCost + CalculateDistance(currentNode, neighbour);
+                float tempGCostToNeighbour = currentNode.gCost + CalculateDistance(currentNode, neighbour) * neighbour.costMultiplier;
 
                 if (tempGCostToNeighbour < neighbour.gCost)
                 {

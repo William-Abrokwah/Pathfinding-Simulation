@@ -59,26 +59,6 @@ public class ClimateRegion : MonoBehaviour
         lineRenderer.SetPositions(vertices);
     }
 
-    /*
-    public void ApplyClimateEffects()
-    {
-        float costMultiplier = 1.0f;
-        bool isImpassable = false;
-
-        switch(regionType)
-        {
-            case ClimateType.Fire:
-                costMultiplier = float.maxValue;
-                isImpassable = true;
-            case ClimateType.Flood:
-                costMultiplier = 4.0f;
-            case ClimateType.Desert:
-                costMultiplier = 2.0f;
-            case ClimateType.Plants:
-                costMultiplier = 2.0f;
-        }
-    }*/
-
     public bool ContainsPoint(Vector3 point)
     {
         // Tracks if we have detected any positive or negative signed areas

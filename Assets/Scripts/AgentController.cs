@@ -25,7 +25,11 @@ public class AgentController : MonoBehaviour
 
     public void MoveAlongPath()
     {
-        Vector3 currentWaypoint = currentPath[targetNodeIndex].worldPosition;
+        Node targetNode = currentPath[targetNodeIndex];
+        Vector3 currentWaypoint = targetNode.worldPosition;
+
+        // Adjust movement speed based on terrain
+        float movementSpeed = baseSpeed / targetNode.costMultiplier;
 
         // Move towards waypoint
         transform.position = Vector3.MoveTowards(transform.position, currentWaypoint, baseSpeed * Time.deltaTime);
