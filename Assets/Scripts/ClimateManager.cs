@@ -12,8 +12,6 @@ public class ClimateManager : MonoBehaviour
     public float minRadius = 1f;
     public float maxRadius = 3f;
 
-   
-
     private List<ClimateRegion> climateRegions = new List<ClimateRegion>();
 
     void Start()
@@ -103,9 +101,26 @@ public class ClimateManager : MonoBehaviour
         }
 
         Debug.Log("Spawned " + climateRegions.Count + " climate regions.");
+
+        ApplyClimateRegions();
     }
 
-    Color GetClimateColor(ClimateType type)
+    public void ApplyClimateRegions()
+    {
+        foreach (Node node in gridManager.grid)
+        {
+            foreach (ClimateRegion region in climateRegions)
+            {
+                if (region.ContainsPoint(node.worldPosition))
+                {
+                    node.isWalkable = false;
+                    break;
+                }
+            }
+        }
+    }
+
+    public Color GetClimateColor(ClimateType type)
     {
         switch (type)
         {

@@ -79,5 +79,29 @@ public class ClimateRegion : MonoBehaviour
         }
     }*/
 
-    // Contains point function
+    public bool ContainsPoint(Vector3 point)
+    {
+        // Tracks if we have detected any positive or negative signed areas
+        bool hasPositive = false;
+        bool hasNegative = false;
+
+        for (int i = 0, j = vertices.Length - 1; i < vertices.Length; j = i++) {
+            Vector3 a = vertices[i];
+            Vector3 b = vertices[j];
+
+            float signedArea = (b.x - a.x) * (point.z - a.z) - (b.z - a.z) * (point.x - a.x);
+
+            if (signedArea > 0) hasPositive = true;
+            if (signedArea < 0) hasNegative = true;
+
+            // If both are true the point is outside
+            if (hasPositive && hasNegative)
+            {
+                return false;
+            }
+        }
+
+        // Point is inside
+        return true;
+    }
 }
