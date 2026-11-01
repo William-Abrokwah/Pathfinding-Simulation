@@ -4,11 +4,18 @@ using System.Collections.Generic;
 public class GridManager : MonoBehaviour
 {
     [Header("Grid Settings")]
-    public int gridWidth = 20;
-    public int gridHeight = 20;
+    public int gridWidth = 40;
+    public int gridHeight = 30;
     public float cellSize = 1f;
 
     public Node[,] grid;
+
+    // Grid boundaries (read-only and dynamically returned)
+    public float minX => transform.position.x;
+    public float maxX => transform.position.x + gridWidth * cellSize;
+
+    public float minZ => transform.position.z;
+    public float maxZ => transform.position.z + gridHeight * cellSize;
 
     void Awake() 
     {

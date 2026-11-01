@@ -17,7 +17,6 @@ public class ClimateRegion : MonoBehaviour
     private LineRenderer lineRenderer;
     private Vector3[] vertices;
 
-    // Need to make regions clipped by boundary
     public void Initialize(ClimateType type, int sides, float size, Color color) 
     {
         regionType = type;
@@ -32,7 +31,7 @@ public class ClimateRegion : MonoBehaviour
         // Determining the positions of each vertex
         for (int i = 0; i < numberOfSides; i++)
         {
-            float angle = i * Mathf.PI * 2F / numberOfSides;
+            float angle = randomAngleOffset + i * Mathf.PI * 2F / numberOfSides;
 
             float x = Mathf.Cos(angle) * radius;
             float z = Mathf.Sin(angle) * radius;

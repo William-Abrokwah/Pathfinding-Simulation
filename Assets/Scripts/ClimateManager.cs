@@ -43,17 +43,13 @@ public class ClimateManager : MonoBehaviour
     {
         ClimateRegion region = null;
 
-        Vector3 firstNode = gridManager.grid[0, 0].worldPosition;
-        Vector3 lastNode = gridManager.grid[
-            gridManager.gridWidth - 1,
-            gridManager.gridHeight - 1
-        ].worldPosition;
-
         // Area Bounds
-        float minX = Mathf.Min(firstNode.x, lastNode.x);
-        float maxX = Mathf.Max(firstNode.x, lastNode.x);
-        float minZ = Mathf.Min(firstNode.z, lastNode.z);
-        float maxZ = Mathf.Max(firstNode.z, lastNode.z);
+        float minX = gridManager.minX;
+        float maxX = gridManager.maxX;
+        float minZ = gridManager.minZ;
+        float maxZ = gridManager.maxZ;
+
+        float regionY = gridManager.grid[0, 0].worldPosition.y + 0.1f;
 
         int maxAttempts = 100;
 
@@ -71,10 +67,10 @@ public class ClimateManager : MonoBehaviour
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
             // Random position inside the grid
-            float x = Random.Range(minX, maxX);
-            float z = Random.Range(minZ, maxZ);
+            float x = Random.Range(minX + radius, maxX - radius);
+            float z = Random.Range(minZ + radius, maxZ - radius);
 
-            position = new Vector3(x, firstNode.y + 0.1f, z);
+            position = new Vector3(x, regionY, z);
 
             validPosition = true;
             foreach (ClimateRegion existingRegion in climateRegions)
