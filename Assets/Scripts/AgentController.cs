@@ -23,13 +23,24 @@ public class AgentController : MonoBehaviour
         MoveAlongPath();
     }
 
+    // Need to consider repathing
+
+
     public void MoveAlongPath()
     {
         Node targetNode = currentPath[targetNodeIndex];
         Vector3 currentWaypoint = targetNode.worldPosition;
 
         // Adjust movement speed based on terrain
-        float movementSpeed = baseSpeed / targetNode.costMultiplier;
+        float movementSpeed;
+        if (!targetNode.isOnFire)
+        {
+            movementSpeed = baseSpeed;
+        }
+        else
+        {
+            movementSpeed = baseSpeed / targetNode.costMultiplier;
+        }
 
         // Move towards waypoint
         transform.position = Vector3.MoveTowards(transform.position, currentWaypoint, baseSpeed * Time.deltaTime);

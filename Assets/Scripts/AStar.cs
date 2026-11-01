@@ -16,6 +16,7 @@ public class AStar : MonoBehaviour
         if (!startNode.isWalkable || !targetNode.isWalkable)
             return null;
 
+        bool startingInsideFire = startNode.isOnFire;
         ResetAllNodeInfo();
 
         List<Node> fringe = new List<Node>();
@@ -45,6 +46,10 @@ public class AStar : MonoBehaviour
 
             foreach (Node neighbour in gridManager.GetNodeNeighbours(currentNode))
             {
+                // Don't enter Fire unless the agent started inside Fire
+                if (neighbour.isOnFire && !startingInsideFire)
+                    continue;
+
                 if(!neighbour.isWalkable)
                     continue;
                 

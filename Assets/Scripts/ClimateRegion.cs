@@ -17,6 +17,7 @@ public class ClimateRegion : MonoBehaviour
     private LineRenderer lineRenderer;
     private Vector3[] vertices;
 
+    // Need to make regions clipped by boundary
     public void Initialize(ClimateType type, int sides, float size, Color color) 
     {
         regionType = type;

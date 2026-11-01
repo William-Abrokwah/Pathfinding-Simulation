@@ -14,6 +14,7 @@ public class Node
     public Node parent;
 
     public bool isWalkable;
+    public bool isOnFire;
     public float costMultiplier;
 
     // Will track dynamic occupancy later
@@ -26,6 +27,7 @@ public class Node
         this.z = z;
         
         isWalkable = true;
+        isOnFire = false;
         costMultiplier = 1f;
     }
 
