@@ -14,7 +14,7 @@ public class PathfindingTester : MonoBehaviour
     private List<Node> path;
 
     void Start()
-    {
+    {   
         FindPath();
     }
 
@@ -28,17 +28,7 @@ public class PathfindingTester : MonoBehaviour
 
     void FindPath()
     {
-        path = aStar.FindPath(startPoint.position, targetPoint.position);
-
-        if (path != null)
-        {
-            Debug.Log("Path found! Number of nodes: " + path.Count);
-            agent.SetPath(path);
-        }
-        else
-        {
-            Debug.LogWarning("No path found!");
-        }
+        agent.SetDestination(targetPoint.position);
     }
 
     void OnDrawGizmos()
@@ -71,7 +61,10 @@ public class PathfindingTester : MonoBehaviour
             }
         }
 
-        // Draw calculated path
+        // Draw agent's current path
+        if (agent == null) return;
+        List<Node> path = agent.currentPath;
+
         if (path == null) return;
 
         Gizmos.color = Color.yellow;

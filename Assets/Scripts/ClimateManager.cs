@@ -183,6 +183,9 @@ public class ClimateManager : MonoBehaviour
                 }
             }
         }
+
+        // Nptify all observers after region effects are updated
+        gridManager.NotifyGridChanged();
     }
 
     public Color GetClimateColor(ClimateType type)

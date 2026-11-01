@@ -1,30 +1,73 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class AgentController : MonoBehaviour
-{
+public class AgentController : MonoBehaviour, GridObserver
+{   
+    [Header("References")]
+    public GridManager gridManager;
+    public AStar pathfinder;
+
     [Header("Movement")]
     public float baseSpeed = 3.5f;
 
-    private List<Node> currentPath;
+    public List<Node> currentPath;
     private int targetNodeIndex;
-    
-    public void SetPath(List<Node> path)
+
+    private Vector3 destination;
+    private bool hasDestination;
+
+    private void OnEnable()
+    {   
+        if (gridManager != null)
+            gridManager.RegisterObserver(this);
+    }
+
+    private void OnDisable()
+    {   
+        if (gridManager != null)
+            gridManager.UnregisterObserver(this);
+    }
+
+    // For later consideration. Maybe instead calculating a new path 
+    // everytime grid changes, detect if terrain changes affect the 
+    // existing path with maybe something like IsCurrentPathValid() 
+    // and storing planned costs.
+    public void OnGridChanged()
     {
-        currentPath = path;
+        if (hasDestination)
+        {
+            RecalculatePath();
+        }
+    }
+
+    // Set a destination and calculate a path
+    public void SetDestination(Vector3 target)
+    {
+        destination = target;
+        hasDestination = true;
+
+        RecalculatePath();
+    }
+
+    public void RecalculatePath()
+    {
+        currentPath = pathfinder.FindPath(transform.position, destination);
         targetNodeIndex = 0;
     }
 
     void Update()
     {
-        if (currentPath == null || targetNodeIndex >= currentPath.Count)
+        if (currentPath == null)
             return;
+
+        if (targetNodeIndex >= currentPath.Count)
+        {
+            hasDestination = false;
+            return;
+        }
 
         MoveAlongPath();
     }
-
-    // Need to consider repathing
-
 
     public void MoveAlongPath()
     {
@@ -43,7 +86,7 @@ public class AgentController : MonoBehaviour
         }
 
         // Move towards waypoint
-        transform.position = Vector3.MoveTowards(transform.position, currentWaypoint, baseSpeed * Time.deltaTime);
+        transform.position = Vector3.MoveTowards(transform.position, currentWaypoint, movementSpeed * Time.deltaTime);
 
         // Check if agent has reached waypoint
         if (transform.position == currentWaypoint)

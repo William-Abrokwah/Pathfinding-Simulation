@@ -17,6 +17,28 @@ public class GridManager : MonoBehaviour
     public float minZ => transform.position.z;
     public float maxZ => transform.position.z + gridHeight * cellSize;
 
+    private List<GridObserver> observers = new List<GridObserver>();
+
+    public void RegisterObserver(GridObserver observer)
+    {
+        if (observer != null && !observers.Contains(observer))
+            observers.Add(observer);
+    }
+
+    public void UnregisterObserver(GridObserver observer)
+    {
+        if (observer != null)
+            observers.Remove(observer);
+    }
+
+    public void NotifyGridChanged()
+    {
+        foreach (GridObserver observer in observers)
+        {
+            observer.OnGridChanged();
+        }
+    }
+
     void Awake() 
     {
         CreateGrid();
