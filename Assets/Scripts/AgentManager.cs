@@ -9,19 +9,23 @@ public class AgentManager : MonoBehaviour
 
     public List<AgentController> agents = new List<AgentController>();
 
-    void Awake()
+    void Start()
     {
         SpawnAgent();
     }
 
+    // TODO: Need to consider if cell is blocked by house or taken by another agent
     public void SpawnAgent()
     {
-        // Spawn at the bottom-leftmost grid cell.
-        Vector3 spawnPosition = new Vector3(
-            gridManager.minX + gridManager.cellSize / 2f,
-            1f,
-            gridManager.minZ + gridManager.cellSize / 2f
-        );
+        // Choose a random grid cell.
+        int randomX = Random.Range(0, gridManager.gridWidth);
+        int randomZ = Random.Range(0, gridManager.gridHeight);
+
+        // Get the cell's world position.
+        Node spawnNode = gridManager.GetNode(randomX, randomZ);
+        
+        Vector3 spawnPosition = spawnNode.worldPosition;
+        spawnPosition.y = 1f;
 
         GameObject agentObject = Instantiate(
             agentPrefab,
