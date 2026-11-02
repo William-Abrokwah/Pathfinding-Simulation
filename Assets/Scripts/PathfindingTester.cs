@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 public class PathfindingTester : MonoBehaviour
 {
     [Header("References")]
-    public AStar aStar;
     public List<AgentController> agents;
     public GridManager gridManager;
     public Transform targetPoint;

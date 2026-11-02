@@ -5,7 +5,6 @@ public class AgentController : MonoBehaviour, GridObserver
 {   
     [Header("References")]
     public GridManager gridManager;
-    public AStar pathfinder;
 
     [Header("Movement")]
     public float baseSpeed = 3.5f;
@@ -51,7 +50,7 @@ public class AgentController : MonoBehaviour, GridObserver
 
     public void RecalculatePath()
     {
-        currentPath = pathfinder.FindPath(transform.position, destination);
+        currentPath = AStar.FindPath(gridManager, transform.position, destination);
         targetNodeIndex = 0;
     }
 

@@ -1,11 +1,9 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class AStar : MonoBehaviour
+public static class AStar
 {
-    public GridManager gridManager;
-
-    public List<Node> FindPath(Vector3 startPos, Vector3 targetPos)
+    public static List<Node> FindPath(GridManager gridManager, Vector3 startPos, Vector3 targetPos)
     {
         Node startNode = gridManager.GetNodeFromWorldPosition(startPos);
         Node targetNode = gridManager.GetNodeFromWorldPosition(targetPos);
@@ -17,7 +15,7 @@ public class AStar : MonoBehaviour
             return null;
 
         bool startingInsideFire = startNode.isOnFire;
-        ResetAllNodeInfo();
+        ResetAllNodeInfo(gridManager);
 
         List<Node> fringe = new List<Node>();
         
@@ -73,7 +71,7 @@ public class AStar : MonoBehaviour
         return null;
     }
 
-    public List<Node> RetracePath(Node startNode, Node targetNode)
+    private static List<Node> RetracePath(Node startNode, Node targetNode)
     {
         List<Node> path = new List<Node>();
         Node currentNode = targetNode;
@@ -87,7 +85,7 @@ public class AStar : MonoBehaviour
         return path;
     }
 
-    public void ResetAllNodeInfo()
+    private static void ResetAllNodeInfo(GridManager gridManager)
     {
         for (int x = 0; x < gridManager.gridWidth; x++)
         {
@@ -102,7 +100,7 @@ public class AStar : MonoBehaviour
         }
     }
 
-    public float CalculateDistance(Node nodeA, Node nodeB)
+    private static float CalculateDistance(Node nodeA, Node nodeB)
     {
         return Vector3.Distance(
             nodeA.worldPosition, nodeB.worldPosition
