@@ -76,7 +76,7 @@ public class AgentController : MonoBehaviour, GridObserver
 
         // Adjust movement speed based on terrain
         float movementSpeed;
-        if (!targetNode.isOnFire)
+        if (targetNode.isOnFire)
         {
             movementSpeed = baseSpeed;
         }
