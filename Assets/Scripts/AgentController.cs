@@ -21,6 +21,14 @@ public class AgentController : MonoBehaviour, GridObserver
             gridManager.RegisterObserver(this);
     }
 
+    public void setGridManager(GridManager gridManager)
+    {
+        this.gridManager = gridManager;
+        
+        if (gridManager != null)
+            gridManager.RegisterObserver(this);    
+    }
+
     private void OnDisable()
     {   
         if (gridManager != null)

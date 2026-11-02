@@ -5,14 +5,18 @@ using UnityEngine.InputSystem;
 public class PathfindingTester : MonoBehaviour
 {
     [Header("References")]
-    public List<AgentController> agents;
+    public AgentManager agentManager;
     public GridManager gridManager;
     public Transform targetPoint;
+
+    public List<AgentController> agents;
 
     private List<Node> path;
 
     void Start()
     {   
+        agents = agentManager.agents;
+        
         foreach (AgentController agent in agents)
         {
             agent.SetDestination(targetPoint.position);

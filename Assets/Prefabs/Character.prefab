@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 311475698126575386}
   - component: {fileID: 7799027818798901866}
   - component: {fileID: 8938629194446881784}
+  - component: {fileID: 50179462151008282}
   m_Layer: 0
   m_Name: Character
   m_TagString: Untagged
@@ -114,3 +115,17 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &50179462151008282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104253534904263596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8bea5d13d56b3043bc9d8deaf447017, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AgentController
+  gridManager: {fileID: 0}
+  baseSpeed: 3.5
