@@ -98,10 +98,23 @@ public class GridManager : MonoBehaviour
 
                 Node neighbour = GetNode(neigbourX, neigbourZ);
 
-                if (neighbour != null)
+                if (neighbour == null || !node.isWalkable)
+                    continue;
+
+                // Prevent diagonal movement through blocked corners.
+                if (x != 0 && z != 0)
                 {
-                    neigbours.Add(neighbour);
+                    Node horizontal = GetNode(node.x + x, node.z);
+                    Node vertical = GetNode(node.x, node.z + z);
+
+                    if (horizontal == null || !horizontal.isWalkable ||
+                        vertical == null || !vertical.isWalkable)
+                    {
+                        continue;
+                    }
                 }
+
+                neigbours.Add(neighbour);
             }
         }
 
