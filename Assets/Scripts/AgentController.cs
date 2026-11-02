@@ -24,7 +24,7 @@ public class AgentController : MonoBehaviour, GridObserver
     public void setGridManager(GridManager gridManager)
     {
         this.gridManager = gridManager;
-        
+
         if (gridManager != null)
             gridManager.RegisterObserver(this);    
     }
@@ -80,17 +80,14 @@ public class AgentController : MonoBehaviour, GridObserver
     {
         Node targetNode = currentPath[targetNodeIndex];
         Vector3 currentWaypoint = targetNode.worldPosition;
+        
+        // Keep the agent's current height.
+        currentWaypoint.y = transform.position.y;
 
         // Adjust movement speed based on terrain
-        float movementSpeed;
-        if (targetNode.isOnFire)
-        {
-            movementSpeed = baseSpeed;
-        }
-        else
-        {
-            movementSpeed = baseSpeed / targetNode.costMultiplier;
-        }
+        float movementSpeed = targetNode.isOnFire 
+            ? baseSpeed 
+            : baseSpeed / targetNode.costMultiplier;
 
         // Move towards waypoint
         transform.position = Vector3.MoveTowards(transform.position, currentWaypoint, movementSpeed * Time.deltaTime);
