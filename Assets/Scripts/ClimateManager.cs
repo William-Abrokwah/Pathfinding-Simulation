@@ -19,12 +19,7 @@ public class ClimateManager : MonoBehaviour
 
     private List<ClimateRegion> climateRegions = new List<ClimateRegion>();
 
-    void Start()
-    {
-        SpawnInitialRegions();
-    }
-
-    void SpawnInitialRegions()
+    public void SpawnInitialRegions()
     {
         for (int i = 0; i < numberOfRegions; i++) {
             ClimateRegion region = TrySpawnRegion();

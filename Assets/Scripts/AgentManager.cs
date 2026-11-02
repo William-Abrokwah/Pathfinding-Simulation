@@ -9,11 +9,6 @@ public class AgentManager : MonoBehaviour
 
     public List<AgentController> agents = new List<AgentController>();
 
-    void Start()
-    {
-        SpawnAgent();
-    }
-
     // TODO: Need to consider if cell is blocked by house or taken by another agent
     public void SpawnAgent()
     {

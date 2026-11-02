@@ -39,12 +39,7 @@ public class GridManager : MonoBehaviour
         }
     }
 
-    void Awake() 
-    {
-        CreateGrid();
-    }
-
-    void CreateGrid() 
+    public void CreateGrid() 
     {
         grid = new Node[gridWidth, gridHeight];
 

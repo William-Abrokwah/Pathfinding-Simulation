@@ -13,12 +13,7 @@ public class HouseManager : MonoBehaviour
     
     private List<House> houses = new List<House>();
 
-    void Start()
-    {
-        SpawnHouses();
-    }
-
-    private void SpawnHouses()
+    public void SpawnHouses()
     {
         for (int i = 0; i < numberOfHouses; i++)
         {
