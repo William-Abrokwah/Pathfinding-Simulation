@@ -9,7 +9,6 @@ public class ClimateManager : MonoBehaviour
     public ClimateRegion climateRegionPrefab;
 
     [Header("Spawning")]
-    public int numberOfRegions = 10;
     public float minRadius = 1f;
     public float maxRadius = 3f;
 
@@ -19,7 +18,7 @@ public class ClimateManager : MonoBehaviour
 
     private List<ClimateRegion> climateRegions = new List<ClimateRegion>();
 
-    public void SpawnInitialRegions()
+    public void SpawnInitialRegions(int numberOfRegions)
     {
         for (int i = 0; i < numberOfRegions; i++) {
             ClimateRegion region = TrySpawnRegion();

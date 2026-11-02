@@ -8,14 +8,13 @@ public class HouseManager : MonoBehaviour
     public House housePrefab;
 
     [Header("Spawning")]
-    public int numberOfHouses = 10;
     public Vector2 houseSize = new Vector2(2f,2f);
     
     private List<House> houses = new List<House>();
 
-    public void SpawnHouses()
+    public void SpawnHouses(int n)
     {
-        for (int i = 0; i < numberOfHouses; i++)
+        for (int i = 0; i < n; i++)
         {
             House house = TrySpawnHouse();
 
