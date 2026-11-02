@@ -6,29 +6,18 @@ public class PathfindingTester : MonoBehaviour
 {
     [Header("References")]
     public AStar aStar;
-    public AgentController agent;
+    public List<AgentController> agents;
     public GridManager gridManager;
-    public Transform startPoint;
     public Transform targetPoint;
 
     private List<Node> path;
 
     void Start()
     {   
-        FindPath();
-    }
-
-    void Update()
-    {
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        foreach (AgentController agent in agents)
         {
-            FindPath();
+            agent.SetDestination(targetPoint.position);
         }
-    }
-
-    void FindPath()
-    {
-        agent.SetDestination(targetPoint.position);
     }
 
     void OnDrawGizmos()
@@ -82,27 +71,31 @@ public class PathfindingTester : MonoBehaviour
             }
         }
 
-        // Draw agent's current path
-        if (agent == null) return;
-        List<Node> path = agent.currentPath;
-
-        if (path == null) return;
-
-        Gizmos.color = Color.yellow;
-
-        for (int i = 0; i < path.Count; i++)
+        foreach (AgentController agent in agents)
         {
-            Vector3 position = path[i].worldPosition + Vector3.up * 0.1f;
+            // Draw agent's current path
+            if (agent == null) return;
+            List<Node> path = agent.currentPath;
 
-            Gizmos.DrawSphere(position, 0.15f);
+            if (path == null) return;
 
-            if (i > 0)
+            Gizmos.color = Color.yellow;
+
+            for (int i = 0; i < path.Count; i++)
             {
-                Vector3 previousPosition =
-                    path[i - 1].worldPosition + Vector3.up * 0.1f;
+                Vector3 position = path[i].worldPosition + Vector3.up * 0.1f;
 
-                Gizmos.DrawLine(previousPosition, position);
+                Gizmos.DrawSphere(position, 0.15f);
+
+                if (i > 0)
+                {
+                    Vector3 previousPosition =
+                        path[i - 1].worldPosition + Vector3.up * 0.1f;
+
+                    Gizmos.DrawLine(previousPosition, position);
+                }
             }
         }
+        
     }
 }
