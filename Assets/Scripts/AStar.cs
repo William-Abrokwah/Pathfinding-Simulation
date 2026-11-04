@@ -74,6 +74,13 @@ public static class AStar
     private static List<Node> RetracePath(Node startNode, Node targetNode)
     {
         List<Node> path = new List<Node>();
+        
+        if(startNode == targetNode)
+        {
+           path.Add(startNode);
+           return path;
+        }
+
         Node currentNode = targetNode;
 
         while (currentNode != startNode)

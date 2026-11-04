@@ -7,7 +7,6 @@ public class PathfindingTester : MonoBehaviour
     [Header("References")]
     public AgentManager agentManager;
     public GridManager gridManager;
-    public Transform targetPoint;
 
     public List<AgentController> agents;
 
@@ -19,10 +18,18 @@ public class PathfindingTester : MonoBehaviour
         
         foreach (AgentController agent in agents)
         {
-            agent.SetDestination(targetPoint.position);
+            agent.MoveToClosestPlantRegion();
         }
     }
 
+    void Update()
+    {
+        foreach (AgentController agent in agents)
+        {
+            agent.MoveToClosestPlantRegion();
+        }
+    }
+    
     void OnDrawGizmos()
     {
         if (gridManager == null || gridManager.grid == null)

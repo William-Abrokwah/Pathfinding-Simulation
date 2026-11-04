@@ -5,6 +5,7 @@ public class AgentController : MonoBehaviour, GridObserver
 {   
     [Header("References")]
     public GridManager gridManager;
+    public ClimateManager climateManager;
 
     [Header("Movement")]
     public float baseSpeed = 3.5f;
@@ -29,6 +30,11 @@ public class AgentController : MonoBehaviour, GridObserver
             gridManager.RegisterObserver(this);    
     }
 
+    public void setClimateManager(ClimateManager climateManager)
+    {
+        this.climateManager = climateManager;
+    }
+
     private void OnDisable()
     {   
         if (gridManager != null)
@@ -43,7 +49,7 @@ public class AgentController : MonoBehaviour, GridObserver
     {
         if (hasDestination)
         {
-            RecalculatePath();
+            MoveToClosestPlantRegion();
         }
     }
 
@@ -64,23 +70,48 @@ public class AgentController : MonoBehaviour, GridObserver
 
     void Update()
     {
-        if (currentPath == null)
-            return;
+        MoveAlongPath();
+    }
 
-        if (targetNodeIndex >= currentPath.Count)
+    // Sets Destination to a core node in the closest plant region
+    public void MoveToClosestPlantRegion()
+    {
+        if (climateManager == null)
+        {
+            Debug.LogWarning("ClimateManager reference is missing on AgentController!");
+            return;
+        }
+
+        // Find the closest plant region
+        ClimateRegion targetRegion = climateManager.GetClosetPlantRegion(transform.position);
+
+        if (targetRegion == null)
+        {
+            Debug.Log("No plant regions found!");
+            return;
+        }
+
+        // Find closest node fully inside the region to walk to
+        Node targetNode = climateManager.GetCoreNodeInRegion(targetRegion);
+
+        // If node exists, set destination to that node's world position
+        if (targetNode != null)
+        {
+            SetDestination(targetNode.worldPosition);
+        }
+    }
+
+    public void MoveAlongPath()
+    {
+        if (currentPath == null || targetNodeIndex >= currentPath.Count)
         {
             hasDestination = false;
             return;
         }
 
-        MoveAlongPath();
-    }
-
-    public void MoveAlongPath()
-    {
         Node targetNode = currentPath[targetNodeIndex];
         Vector3 currentWaypoint = targetNode.worldPosition;
-        
+
         // Keep the agent's current height.
         currentWaypoint.y = transform.position.y;
 
@@ -92,10 +123,14 @@ public class AgentController : MonoBehaviour, GridObserver
         // Move towards waypoint
         transform.position = Vector3.MoveTowards(transform.position, currentWaypoint, movementSpeed * Time.deltaTime);
 
-        // Check if agent has reached waypoint
-        if (transform.position == currentWaypoint)
+        // Check if agent has reached waypoint using a small distance threshold
+        float distanceToWayPoint = Vector3.Distance(transform.position, currentWaypoint);
+
+        // If agent is close enough to waypoint, snap to it
+        if (distanceToWayPoint <= 0.05f)
         {
-            targetNodeIndex++;     
-        }     
+            transform.position = currentWaypoint;
+            targetNodeIndex++;  
+        }    
     }
 }

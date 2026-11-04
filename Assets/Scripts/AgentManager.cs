@@ -6,6 +6,7 @@ public class AgentManager : MonoBehaviour
     [Header("References")]
     public GameObject agentPrefab;
     public GridManager gridManager;
+    public ClimateManager climateManager;
 
     public List<AgentController> agents = new List<AgentController>();
 
@@ -40,6 +41,7 @@ public class AgentManager : MonoBehaviour
             }
 
             agent.setGridManager(gridManager);
+            agent.setClimateManager(climateManager);
             agents.Add(agent);
         }
     }

@@ -128,4 +128,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AgentController
   gridManager: {fileID: 0}
+  climateManager: {fileID: 0}
   baseSpeed: 3.5
