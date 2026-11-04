@@ -34,12 +34,11 @@ public class ClimateManager : MonoBehaviour
     }
 
     public ClimateRegion TrySpawnRegion()
-    {
+    {   
         ClimateRegion region = null;
 
+        // region's y world position
         float regionY = gridManager.grid[0, 0].worldPosition.y + 0.1f;
-
-        int maxAttempts = 100;
 
         // Random climate type
         ClimateType type = (ClimateType)Random.Range(0, 4);
@@ -48,21 +47,24 @@ public class ClimateManager : MonoBehaviour
         int sides = Random.Range(3, 7); // 3, 4, 5, or 6
         float radius = Random.Range(minRadius, maxRadius);
 
-        bool validPosition = false;
-        Vector3 position = Vector3.zero;
+        int maxAttempts = 100;
+        Vector3 position;
+        bool validPosition;
 
         // Finding a position without overlapping other regions
         for (int attempt = 0; attempt < maxAttempts; attempt++)
         {
-            // Random position inside the grid
+            // Random x and z world position inside the grid
             float x = Random.Range(gridManager.minX + radius, gridManager.maxX - radius);
             float z = Random.Range(gridManager.minZ + radius, gridManager.maxZ - radius);
 
+            // Instializing region's world position
             position = new Vector3(x, regionY, z);
 
             validPosition = true;
             foreach (ClimateRegion existingRegion in climateRegions)
             {
+                // Determining the distance between the region's center and an existing region's center
                 float distance = Vector2.Distance(
                     new Vector2(position.x, position.z),
                     new Vector2(
@@ -71,8 +73,10 @@ public class ClimateManager : MonoBehaviour
                     )
                 );
 
+                // Calculating minimum distance we want region to have from other regions
                 float minDistance = radius + existingRegion.radius;
 
+                // If distance between the regions is less then the minimum distance. Not a valid position.
                 if (distance < minDistance)
                 {
                     validPosition = false;
@@ -80,9 +84,10 @@ public class ClimateManager : MonoBehaviour
                 }
             }
 
+            // If not a valid position continue to next attempt
             if (!validPosition)
                 continue;
-            
+
             // Spawn region
             region = Instantiate(
                 climateRegionPrefab,
@@ -90,6 +95,9 @@ public class ClimateManager : MonoBehaviour
                 Quaternion.identity,
                 transform
             );
+
+            if (region == null)
+                Debug.LogError("Region was not instantiated!");
 
             region.Initialize(type, sides, radius, GetClimateColor(type));
 
@@ -108,7 +116,7 @@ public class ClimateManager : MonoBehaviour
         float lifetime = Random.Range(minLifetime, maxLifetime);
         yield return new WaitForSeconds(lifetime);
 
-        // Remove the expired region
+        // Remove the expired region from climateRegions
         climateRegions.Remove(region);
         Destroy(region.gameObject);
 
@@ -146,8 +154,9 @@ public class ClimateManager : MonoBehaviour
         {
             foreach (ClimateRegion region in climateRegions)
             {
+                // If a node is in a region, update node's properties accordingly
                 if (region.ContainsPoint(node.worldPosition))
-                {
+                {                  
                     node.isInClimateRegion = true;
                     
                     switch(region.regionType)
@@ -175,7 +184,7 @@ public class ClimateManager : MonoBehaviour
             }
         }
 
-        // Nptify all observers after region effects are updated
+        // Notify all observers after region effects are updated
         gridManager.NotifyGridChanged();
     }
 
