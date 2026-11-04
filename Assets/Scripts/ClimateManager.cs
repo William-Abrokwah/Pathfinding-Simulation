@@ -17,6 +17,7 @@ public class ClimateManager : MonoBehaviour
     public float maxLifetime = 5f;
 
     private List<ClimateRegion> climateRegions = new List<ClimateRegion>();
+    private List<ClimateRegion> plantRegions = new List<ClimateRegion>();
 
     public void SpawnInitialRegions(int numberOfRegions)
     {
@@ -106,6 +107,11 @@ public class ClimateManager : MonoBehaviour
             region.Initialize(type, sides, radius, GetClimateColor(type));
 
             climateRegions.Add(region);
+
+            // Add Plants region to plantRegions
+            if (region.regionType == ClimateType.Plants)
+                plantRegions.Add(region);
+
             return region;
         }
 
@@ -145,6 +151,11 @@ public class ClimateManager : MonoBehaviour
         region.ClearRegionNodes();
 
         climateRegions.Remove(region);
+
+        // If region is a Plants region, remove also from plantsRegions
+        if (region.regionType == ClimateType.Plants)
+            plantRegions.Remove(region);
+
         Destroy(region.gameObject);
     }
 
@@ -153,7 +164,10 @@ public class ClimateManager : MonoBehaviour
         foreach (Node node in gridManager.grid)
         {
             // Don't waste time on nodes not in radius of region
-            float distance = Vector3.Distance(node.worldPosition, region.transform.position);
+            float distance = Vector2.Distance(
+                new Vector2(node.worldPosition.x, node.worldPosition.z),
+                new Vector2(region.transform.position.x, region.transform.position.z));
+                
             if (distance > region.radius)
                 continue;
 
@@ -203,6 +217,66 @@ public class ClimateManager : MonoBehaviour
         }
     }
 
+    // Should make it the closest available after
+    // Finds the closest Plants region relative to a position
+    public ClimateRegion GetClosetPlantRegion(Vector3 position)
+    {
+        ClimateRegion closestRegion = null;
+        float closestDistance = float.MaxValue;
+
+        foreach (ClimateRegion region in plantRegions)
+        {
+            // Approximate distance to region boundary
+            float distance = Vector2.Distance(
+                new Vector2(position.x, position.z),
+                new Vector2(region.transform.position.x, region.transform.position.z)
+            ) - region.radius;
+            
+            // Alreadly inside closest Plants region
+            if (distance < 0)
+            {
+                closestRegion = region;
+                break;
+            }
+
+            // Update if there is a closer region
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestRegion = region;
+            }
+        }
+
+        return closestRegion;
+    }
+
+
+    // Finds a node in the middle/core of the region 
+    public Node GetCoreNodeInRegion(ClimateRegion region)
+    {
+        Node coreNode = null;
+        float closestToCenter = float.MaxValue;
+
+        foreach (Node node in region.GetRegionNodes())
+        {   
+            // Distance from the node to the region's cente
+            float distanceToCenter = Vector2.Distance(
+                new Vector2(node.worldPosition.x, node.worldPosition.z),
+                new Vector2(region.transform.position.x, region.transform.position.z)
+            );
+
+            // Pick the node closest to the center of the region
+            if (distanceToCenter < closestToCenter)
+            {
+                closestToCenter = distanceToCenter;
+                coreNode = node;
+            }
+        }
+
+        return coreNode;
+    }
+
+
     public Color GetClimateColor(ClimateType type)
     {
         switch (type)
@@ -225,32 +299,10 @@ public class ClimateManager : MonoBehaviour
     }
 
     /*
-        Region LifeCycle
-
-        
-        // If region is a Plants region, remove also from plantsRegions
-        if (region.regionType == ClimateType.Plants)
-            plantRegions.Remove(region);
-
-    */
-
-    /*
-    TrySpawnRegion
-    
-            if (region.regionType == ClimateType.Plants)
-                plantRegions.Add(region);
-
-    */
-    /*
     
     [Header("Plant Region Settings")]
-    public int plantRegionCapacity = 2;
-
-    private List<ClimateRegion> plantRegions = new List<ClimateRegion>();
+    public int plantRegionCapacity = 2;        
     */
-
-    // ApplyClimateRegions
-    // region.AddNodeToRegion(node); 
 
     /*
     public List<Node> GetWalkableNodesInRegion(ClimateRegion region)

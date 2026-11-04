@@ -38,6 +38,11 @@ public class ClimateRegion : MonoBehaviour
         regionNodes.Clear();
     }
 
+    public List<Node> GetRegionNodes()
+    {
+        return regionNodes;
+    }
+
     public void Initialize(ClimateType type, int sides, float size, Color color) 
     {
         regionType = type;
