@@ -22,7 +22,7 @@ public class AgentController : MonoBehaviour, GridObserver
             gridManager.RegisterObserver(this);
     }
 
-    public void setGridManager(GridManager gridManager)
+    public void SetGridManager(GridManager gridManager)
     {
         this.gridManager = gridManager;
 
@@ -30,7 +30,7 @@ public class AgentController : MonoBehaviour, GridObserver
             gridManager.RegisterObserver(this);    
     }
 
-    public void setClimateManager(ClimateManager climateManager)
+    public void SetClimateManager(ClimateManager climateManager)
     {
         this.climateManager = climateManager;
     }
@@ -46,10 +46,11 @@ public class AgentController : MonoBehaviour, GridObserver
     // existing path with maybe something like IsCurrentPathValid() 
     // and storing planned costs.
     public void OnGridChanged()
-    {
+    {   
+        // If Grid has changed. Calculate a new path to the destination.
         if (hasDestination)
         {
-            MoveToClosestPlantRegion();
+            CalculatePath();
         }
     }
 

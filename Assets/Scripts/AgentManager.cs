@@ -79,8 +79,8 @@ public class AgentManager : MonoBehaviour
             }
 
             // Give the agent references to the grid and climate managers.
-            agent.setGridManager(gridManager);
-            agent.setClimateManager(climateManager);
+            agent.SetGridManager(gridManager);
+            agent.SetClimateManager(climateManager);
 
             // Keep track of agent
             agents.Add(agent);
