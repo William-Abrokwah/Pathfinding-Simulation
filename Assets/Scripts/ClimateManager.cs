@@ -251,7 +251,7 @@ public class ClimateManager : MonoBehaviour
     }
 
 
-    // Finds a node in the middle/core of the region 
+    // Finds a walkable node in the middle/core of the region 
     public Node GetCoreNodeInRegion(ClimateRegion region)
     {
         Node coreNode = null;
@@ -259,6 +259,10 @@ public class ClimateManager : MonoBehaviour
 
         foreach (Node node in region.GetRegionNodes())
         {   
+            // Skip Node if not walkable
+            if (!node.isWalkable)
+                continue;
+                
             // Distance from the node to the region's cente
             float distanceToCenter = Vector2.Distance(
                 new Vector2(node.worldPosition.x, node.worldPosition.z),

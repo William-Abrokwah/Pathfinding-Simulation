@@ -60,7 +60,7 @@ public class ClimateRegion : MonoBehaviour
         vertices = new Vector3[numberOfSides];
 
         // Get a random starting angle between 0 and a full circle
-        float randomAngleOffset = Random.Range(0f, Mathf.PI + 2f);
+        float randomAngleOffset = Random.Range(0f, 2f * Mathf.PI);
 
         // Determining the positions of each vertex
         for (int i = 0; i < numberOfSides; i++)
