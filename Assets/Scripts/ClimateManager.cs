@@ -226,18 +226,15 @@ public class ClimateManager : MonoBehaviour
 
         foreach (ClimateRegion region in plantRegions)
         {
-            // Approximate distance to region boundary
+            // Distance from position to region's center
             float distance = Vector2.Distance(
                 new Vector2(position.x, position.z),
                 new Vector2(region.transform.position.x, region.transform.position.z)
-            ) - region.radius;
+            );
             
-            // Alreadly inside closest Plants region
-            if (distance < 0)
-            {
-                closestRegion = region;
-                break;
-            }
+            // Approximate distance to region boundary
+            // Set to 0 if alreadly inside closest Plants region
+            distance = Mathf.Max(0f, distance - region.radius);
 
             // Update if there is a closer region
             if (distance < closestDistance)
@@ -262,7 +259,7 @@ public class ClimateManager : MonoBehaviour
             // Skip Node if not walkable
             if (!node.isWalkable)
                 continue;
-                
+
             // Distance from the node to the region's cente
             float distanceToCenter = Vector2.Distance(
                 new Vector2(node.worldPosition.x, node.worldPosition.z),
