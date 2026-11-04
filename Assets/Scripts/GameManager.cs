@@ -21,7 +21,7 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         houseManager.SpawnHouses(numberOfHouses);
-        agentManager.SpawnAgents(numberOfAgents);
         climateManager.SpawnInitialRegions(numberOfRegions);
+        agentManager.SpawnAgents(numberOfAgents);
     }
 }
