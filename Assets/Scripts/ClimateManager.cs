@@ -30,6 +30,10 @@ public class ClimateManager : MonoBehaviour
         }
         
         ApplyClimateRegions();
+
+        // Notify all observers after region effects are updated
+        gridManager.NotifyGridChanged();
+
         Debug.Log("Spawned " + climateRegions.Count + " climate regions.");
     }
 
@@ -116,12 +120,7 @@ public class ClimateManager : MonoBehaviour
         float lifetime = Random.Range(minLifetime, maxLifetime);
         yield return new WaitForSeconds(lifetime);
 
-        // Remove the expired region from climateRegions
-        climateRegions.Remove(region);
-        Destroy(region.gameObject);
-
-        // Update grid effects
-        ApplyClimateRegions();
+        RemoveRegion(region);
 
         // Try to spawn a replacement
         ClimateRegion replacement = null;
@@ -133,10 +132,58 @@ public class ClimateManager : MonoBehaviour
             replacement = TrySpawnRegion();
         }
 
-        ApplyClimateRegions();
+        ApplyClimateRegion(replacement);
+        gridManager.NotifyGridChanged();
 
         // Start the replacement's lifetime cycle
         StartCoroutine(RegionLifecycle(replacement));
+    }
+
+    public void RemoveRegion(ClimateRegion region)
+    {
+        // Remove the expired region from climateRegions
+        region.ClearRegionNodes();
+
+        climateRegions.Remove(region);
+        Destroy(region.gameObject);
+    }
+
+    public void ApplyClimateRegion(ClimateRegion region)
+    {
+        foreach (Node node in gridManager.grid)
+        {
+            // Don't waste time on nodes not in radius of region
+            float distance = Vector3.Distance(node.worldPosition, region.transform.position);
+            if (distance > region.radius)
+                continue;
+
+            // If a node is in a region, add node to region's list, and update node's properties accordingly
+            if (region.ContainsPoint(node.worldPosition))
+            {                  
+                node.isInClimateRegion = true;
+                region.AddNodeToRegion(node);
+                
+                switch(region.regionType)
+                {
+                    case ClimateType.Fire:
+                        node.isOnFire = true;
+                        node.costMultiplier = 8f;
+                        break;
+
+                    case ClimateType.Flood:
+                        node.costMultiplier = 4f;
+                        break;
+
+                    case ClimateType.Desert:
+                        node.costMultiplier = 2f;
+                        break;
+
+                    case ClimateType.Plants:
+                        node.costMultiplier = 0.67f;
+                        break;
+                }
+            }
+        }
     }
 
     public void ApplyClimateRegions()
@@ -150,42 +197,10 @@ public class ClimateManager : MonoBehaviour
         }
 
         // Apply active region effects
-        foreach (Node node in gridManager.grid)
+        foreach (ClimateRegion region in climateRegions)
         {
-            foreach (ClimateRegion region in climateRegions)
-            {
-                // If a node is in a region, update node's properties accordingly
-                if (region.ContainsPoint(node.worldPosition))
-                {                  
-                    node.isInClimateRegion = true;
-                    
-                    switch(region.regionType)
-                    {
-                        case ClimateType.Fire:
-                            node.isOnFire = true;
-                            node.costMultiplier = 8f;
-                            break;
-
-                        case ClimateType.Flood:
-                            node.costMultiplier = 4f;
-                            break;
-
-                        case ClimateType.Desert:
-                            node.costMultiplier = 2f;
-                            break;
-
-                        case ClimateType.Plants:
-                            node.costMultiplier = 0.67f;
-                            break;
-                    }
-
-                    break;
-                }
-            }
+            ApplyClimateRegion(region);
         }
-
-        // Notify all observers after region effects are updated
-        gridManager.NotifyGridChanged();
     }
 
     public Color GetClimateColor(ClimateType type)
@@ -208,4 +223,49 @@ public class ClimateManager : MonoBehaviour
                 return Color.white;
         }
     }
+
+    /*
+        Region LifeCycle
+
+        
+        // If region is a Plants region, remove also from plantsRegions
+        if (region.regionType == ClimateType.Plants)
+            plantRegions.Remove(region);
+
+    */
+
+    /*
+    TrySpawnRegion
+    
+            if (region.regionType == ClimateType.Plants)
+                plantRegions.Add(region);
+
+    */
+    /*
+    
+    [Header("Plant Region Settings")]
+    public int plantRegionCapacity = 2;
+
+    private List<ClimateRegion> plantRegions = new List<ClimateRegion>();
+    */
+
+    // ApplyClimateRegions
+    // region.AddNodeToRegion(node); 
+
+    /*
+    public List<Node> GetWalkableNodesInRegion(ClimateRegion region)
+    {
+        List<Node> nodes = new List<Node>();
+
+        foreach (Node node in gridManager.grid)
+        {
+            if (region.ContainsPoint(node.worldPosition) && node.isWalkable)
+            {
+                nodes.Add(node);
+            }
+        }
+
+        return nodes;
+    }
+    */
 }

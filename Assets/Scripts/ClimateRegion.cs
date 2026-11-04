@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public enum ClimateType {
     Flood, Desert, Plants, Fire
@@ -16,6 +17,26 @@ public class ClimateRegion : MonoBehaviour
 
     private LineRenderer lineRenderer;
     private Vector3[] vertices;
+
+    private List<Node> regionNodes = new List<Node>();
+
+    public void AddNodeToRegion(Node node)
+    {
+        regionNodes.Add(node);
+    }
+
+    public void ClearRegionNodes()
+    {
+        // Update node properties
+        foreach (Node node in regionNodes)
+        {
+            node.isOnFire = false;
+            node.costMultiplier = 1f;
+            node.isInClimateRegion = false;
+        }
+
+        regionNodes.Clear();
+    }
 
     public void Initialize(ClimateType type, int sides, float size, Color color) 
     {
@@ -84,4 +105,6 @@ public class ClimateRegion : MonoBehaviour
         // Point is inside
         return true;
     }
+
+    // private int currentOccupancy = 0;
 }
