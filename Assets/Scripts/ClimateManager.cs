@@ -296,28 +296,5 @@ public class ClimateManager : MonoBehaviour
             default:
                 return Color.white;
         }
-    }
-
-    /*
-    
-    [Header("Plant Region Settings")]
-    public int plantRegionCapacity = 2;        
-    */
-
-    /*
-    public List<Node> GetWalkableNodesInRegion(ClimateRegion region)
-    {
-        List<Node> nodes = new List<Node>();
-
-        foreach (Node node in gridManager.grid)
-        {
-            if (region.ContainsPoint(node.worldPosition) && node.isWalkable)
-            {
-                nodes.Add(node);
-            }
-        }
-
-        return nodes;
-    }
-    */
+    }    
 }

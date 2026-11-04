@@ -93,7 +93,10 @@ public class ClimateRegion : MonoBehaviour
         lineRenderer.SetPositions(vertices);
     }
 
+    // 
     // Check if region contains a point
+    //
+
     public bool ContainsPoint(Vector3 point)
     {
         // Tracks if we have detected any positive or negative signed areas

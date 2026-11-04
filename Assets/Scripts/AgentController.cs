@@ -59,10 +59,10 @@ public class AgentController : MonoBehaviour, GridObserver
         destination = target;
         hasDestination = true;
 
-        RecalculatePath();
+        CalculatePath();
     }
 
-    public void RecalculatePath()
+    public void CalculatePath()
     {
         currentPath = AStar.FindPath(gridManager, transform.position, destination);
         targetNodeIndex = 0;

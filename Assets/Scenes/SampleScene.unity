@@ -205,6 +205,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AgentManager
   agentPrefab: {fileID: 104253534904263596, guid: ffce41a323e8ecb4f952aecf1273c414, type: 3}
   gridManager: {fileID: 1001845125}
+  climateManager: {fileID: 1338997803}
   agents: []
 --- !u!4 &184663861
 Transform:
@@ -775,7 +776,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PathfindingTester
   agentManager: {fileID: 184663860}
   gridManager: {fileID: 1001845125}
-  targetPoint: {fileID: 1881842352}
   agents:
   - {fileID: 0}
   - {fileID: 0}
