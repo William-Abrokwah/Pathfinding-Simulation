@@ -20,9 +20,18 @@ public class ClimateRegion : MonoBehaviour
 
     private List<Node> regionNodes = new List<Node>();
 
+    //
+    // Region's Node List Functions
+    //
+
     public void AddNodeToRegion(Node node)
     {
         regionNodes.Add(node);
+    }
+
+    public List<Node> GetRegionNodes()
+    {
+        return regionNodes;
     }
 
     public void ClearRegionNodes()
@@ -38,10 +47,9 @@ public class ClimateRegion : MonoBehaviour
         regionNodes.Clear();
     }
 
-    public List<Node> GetRegionNodes()
-    {
-        return regionNodes;
-    }
+    // 
+    // Initialize the region and draw the polygon
+    //
 
     public void Initialize(ClimateType type, int sides, float size, Color color) 
     {
@@ -85,6 +93,7 @@ public class ClimateRegion : MonoBehaviour
         lineRenderer.SetPositions(vertices);
     }
 
+    // Check if region contains a point
     public bool ContainsPoint(Vector3 point)
     {
         // Tracks if we have detected any positive or negative signed areas
@@ -110,6 +119,4 @@ public class ClimateRegion : MonoBehaviour
         // Point is inside
         return true;
     }
-
-    // private int currentOccupancy = 0;
 }
