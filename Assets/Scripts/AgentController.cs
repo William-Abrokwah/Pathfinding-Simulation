@@ -23,7 +23,11 @@ public class AgentController : MonoBehaviour, GridObserver
     }
 
     public void SetGridManager(GridManager gridManager)
-    {
+    {   
+        // Prevent duplicate observers
+        if (this.gridManager != null)
+            this.gridManager.UnregisterObserver(this);
+
         this.gridManager = gridManager;
 
         if (gridManager != null)
