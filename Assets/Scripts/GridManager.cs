@@ -35,7 +35,8 @@ public class GridManager : MonoBehaviour
     {
         foreach (GridObserver observer in observers)
         {
-            observer.OnGridChanged();
+            if (observer != null)
+                observer.OnGridChanged();
         }
     }
 
@@ -98,7 +99,7 @@ public class GridManager : MonoBehaviour
 
                 Node neighbour = GetNode(neigbourX, neigbourZ);
 
-                if (neighbour == null || !node.isWalkable)
+                if (neighbour == null || !neighbour.isWalkable)
                     continue;
 
                 // Prevent diagonal movement through blocked corners.
