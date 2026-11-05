@@ -66,10 +66,10 @@ public class PathfindingTester : MonoBehaviour
         foreach (AgentController agent in agents)
         {
             // Draw agent's current path
-            if (agent == null) return;
+            if (agent == null) continue;
             List<Node> path = agent.currentPath;
 
-            if (path == null) return;
+            if (path == null) continue;
 
             Gizmos.color = Color.yellow;
 

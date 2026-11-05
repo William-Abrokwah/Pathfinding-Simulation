@@ -181,7 +181,7 @@ public class ClimateManager : MonoBehaviour
                 {
                     case ClimateType.Fire:
                         node.isOnFire = true;
-                        node.costMultiplier = 8f;
+                        node.costMultiplier = float.MaxValue;
                         break;
 
                     case ClimateType.Flood:
