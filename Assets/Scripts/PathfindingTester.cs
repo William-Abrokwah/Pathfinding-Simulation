@@ -11,24 +11,6 @@ public class PathfindingTester : MonoBehaviour
     public List<AgentController> agents;
 
     private List<Node> path;
-
-    void Start()
-    {   
-        agents = agentManager.agents;
-        
-        foreach (AgentController agent in agents)
-        {
-            agent.MoveToClosestPlantRegion();
-        }
-    }
-
-    void Update()
-    {
-        foreach (AgentController agent in agents)
-        {
-            agent.MoveToClosestPlantRegion();
-        }
-    }
     
     void OnDrawGizmos()
     {

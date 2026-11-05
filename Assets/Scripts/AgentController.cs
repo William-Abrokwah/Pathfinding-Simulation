@@ -16,6 +16,24 @@ public class AgentController : MonoBehaviour, GridObserver
     private Vector3 destination;
     private bool hasDestination;
 
+    private float plantCheckTimer;
+
+    void Update()
+    {
+        plantCheckTimer -= Time.deltaTime;
+
+        // Check if the timer has counted down to zero or below.
+        // If true, reset timer to 1s and move to closest plant region
+        if (plantCheckTimer <= 0)
+        {
+            plantCheckTimer = 1f;
+            MoveToClosestPlantRegion();
+        }
+
+        // Move along the path every frame
+        MoveAlongPath();
+    }
+
     private void OnEnable()
     {   
         if (gridManager != null)
@@ -71,11 +89,6 @@ public class AgentController : MonoBehaviour, GridObserver
     {
         currentPath = AStar.FindPath(gridManager, transform.position, destination);
         targetNodeIndex = 0;
-    }
-
-    void Update()
-    {
-        MoveAlongPath();
     }
 
     // Sets Destination to a core node in the closest plant region
