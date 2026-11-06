@@ -4,7 +4,9 @@ using System.Collections.Generic;
 public static class AStar
 {
     public static List<Node> FindPath(GridManager gridManager, Vector3 startPos, Vector3 targetPos, AgentController agent)
-    {
+    {   
+        Stats.pathRequests++;
+
         // Get the grid nodes for starting position and destination.
         Node startNode = gridManager.GetNodeFromWorldPosition(startPos);
         Node targetNode = gridManager.GetNodeFromWorldPosition(targetPos);
@@ -113,6 +115,7 @@ public static class AStar
         }
 
         // Return null if no valid path to the destination could be found.
+        Stats.pathFailures++;
         return null;
     }
 

@@ -19,8 +19,19 @@ public class AgentManager : MonoBehaviour
     // Keeps track of grid nodes that have already been used as spawn positions.
     HashSet<Node> occupiedSpawnNodes = new HashSet<Node>();
 
+    // Time until the next stats log
+    private float statsTimer = 5f; 
+
     void Update()
     {
+        // Every 30 seconds log the stats
+        statsTimer -= Time.deltaTime;
+        if (statsTimer <= 0)
+        {
+            statsTimer = 5f;
+            Stats.Log(bots.Count);
+        }
+
          // Give the oldest order to the closest idle bot
         while (pendingOrders.Count > 0)
         {

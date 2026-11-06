@@ -31,6 +31,7 @@ public class Character : MonoBehaviour
         {
             agentManager.CancelDelivery(currentOrder);
             currentOrder = null;
+            Stats.ordersCancelled++;
             waitTimer = Random.Range(1f, 3f);
         }
     }
@@ -44,6 +45,7 @@ public class Character : MonoBehaviour
         currentOrder = new Order(this, house, Time.time);
         orderTimer = 10f;
         agentManager.RequestDelivery(currentOrder);
+        Stats.ordersPlaced++;
     }
 
     // Called by the bot when it drops off the order
@@ -51,8 +53,9 @@ public class Character : MonoBehaviour
     {
         if (order != currentOrder)
             return;
-
+            
         currentOrder = null;
+        Stats.ordersDelivered++;
         waitTimer = Random.Range(1f, 3f);
     }
 }
