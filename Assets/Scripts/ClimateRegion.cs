@@ -39,7 +39,6 @@ public class ClimateRegion : MonoBehaviour
         // Update node properties
         foreach (Node node in regionNodes)
         {
-            node.isOnFire = false;
             node.costMultiplier = 1f;
             node.climateType = ClimateType.None;
         }

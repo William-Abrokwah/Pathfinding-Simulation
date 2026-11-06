@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public static class AStar
 {
-    public static List<Node> FindPath(GridManager gridManager, Vector3 startPos, Vector3 targetPos, bool isVehicle)
+    public static List<Node> FindPath(GridManager gridManager, Vector3 startPos, Vector3 targetPos, AgentController agent)
     {
         // Get the grid nodes for starting position and destination.
         Node startNode = gridManager.GetNodeFromWorldPosition(startPos);
@@ -36,6 +36,10 @@ public static class AStar
         startNode.gCost = 0;
         startNode.hCost = CalculateHeuristic(startNode, targetNode);
         fringe.Add(startNode);
+
+        // Get whether the agent is a vehicle or not
+        // To plug into GetCostMultiplier(isVehicle)
+        bool isVehicle = agent.isVehicle;
 
         // Continue searching while there are nodes left to explore
         while (fringe.Count > 0)
@@ -71,6 +75,15 @@ public static class AStar
                 // Skip nodes that cannot be traversed.
                 if(!neighbour.isWalkable)
                     continue;
+
+                // Skip nodes that another nearby agent is standing on
+                if (neighbour.occupant != null && neighbour.occupant != agent)
+                {   
+                    // distance = the max # of grid squares vertically or horizontally
+                    int distance = Mathf.Max(Mathf.Abs(neighbour.x - startNode.x), Mathf.Abs(neighbour.z - startNode.z));
+                    if (distance <= 3)
+                        continue;
+                }
                 
                 // Calculate the tentative G cost of reaching this neighbour.
                 float tempGCostToNeighbour = 
@@ -125,6 +138,9 @@ public static class AStar
             path.Add(currentNode);
             currentNode = currentNode.parent;
         }
+
+        // Add startNode at the end of the path
+        path.Add(startNode);
 
         // Reverse the path to get the start-to-target order
         path.Reverse();

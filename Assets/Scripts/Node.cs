@@ -17,7 +17,8 @@ public class Node
     public ClimateType climateType = ClimateType.None;
     public float costMultiplier;
     
-    // Will track dynamic occupancy later
+    // The agent standing on, or moving into this node
+    public AgentController occupant;
 
     public Node(Vector3 worldPosition, int x, int z)
     {

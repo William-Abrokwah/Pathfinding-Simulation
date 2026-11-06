@@ -249,8 +249,8 @@ public class ClimateManager : MonoBehaviour
     }
 
 
-    // Finds a walkable node in the middle/core of the region 
-    public Node GetCoreNodeInRegion(ClimateRegion region)
+    // Finds a free walkable node in the middle/core of the region 
+    public Node GetCoreNodeInRegion(ClimateRegion region, AgentController agent)
     {
         Node coreNode = null;
         float closestToCenter = float.MaxValue;
@@ -259,6 +259,10 @@ public class ClimateManager : MonoBehaviour
         {   
             // Skip Node if not walkable
             if (!node.isWalkable)
+                continue;
+
+            // Skip Node if another agent is already on it
+            if (node.occupant != null && node.occupant != agent)
                 continue;
 
             // Distance from the node to the region's cente

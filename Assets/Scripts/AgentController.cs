@@ -18,6 +18,20 @@ public class AgentController : MonoBehaviour, GridObserver
 
     private float plantCheckTimer;
 
+    // The node the agent is on
+    private Node occupiedNode;
+
+    // The next node the agent has claimed
+    // Avoids agents walking on the same cell at the same time
+    private Node reservedNode;
+
+    // Tracks how long an agent has been blocked by another
+    // agent before calculating a new path around them
+    private float blockedTimer;
+
+    // How long an agent should wait when blocked
+    private float blockedWaitTime = 0.5f;
+
     public bool isVehicle;
 
     void Update()
@@ -54,7 +68,11 @@ public class AgentController : MonoBehaviour, GridObserver
         this.gridManager = gridManager;
 
         if (gridManager != null)
-            gridManager.RegisterObserver(this);    
+            gridManager.RegisterObserver(this);
+
+        // Assigning the current occupied node
+        occupiedNode = gridManager.GetNodeFromWorldPosition(transform.position);
+        occupiedNode.occupant = this;   
     }
 
     public void SetClimateManager(ClimateManager climateManager)
@@ -68,10 +86,6 @@ public class AgentController : MonoBehaviour, GridObserver
             gridManager.UnregisterObserver(this);
     }
 
-    // For later consideration. Maybe instead calculating a new path 
-    // everytime grid changes, detect if terrain changes affect the 
-    // existing path with maybe something like IsCurrentPathValid() 
-    // and storing planned costs.
     public void OnGridChanged()
     {   
         // If Grid has changed. Calculate a new path to the destination.
@@ -92,13 +106,30 @@ public class AgentController : MonoBehaviour, GridObserver
 
     public void CalculatePath()
     {
-        currentPath = AStar.FindPath(gridManager, transform.position, destination, isVehicle);
+        // If the agent is partway into the next node, plan from there
+        Vector3 startPosition = reservedNode != null 
+                    ? reservedNode.worldPosition 
+                    : transform.position;
+
+        currentPath = AStar.FindPath(gridManager, startPosition, destination, this);
         targetNodeIndex = 0;
+
+        // If no path is found, finish stepping into node alreadly reserved
+        if (currentPath == null && reservedNode != null)
+            currentPath = new List<Node> { reservedNode };
     }
 
     // Sets Destination to a core node in the closest plant region
     public void MoveToClosestPlantRegion()
     {
+        // If still walking to a plant region, do nothing
+        if (currentPath != null && targetNodeIndex < currentPath.Count)
+            return;
+
+        // If already standing in a Plants region, do nothing
+        if (occupiedNode != null && occupiedNode.climateType == ClimateType.Plants)
+            return;
+
         if (climateManager == null)
         {
             Debug.LogWarning("ClimateManager reference is missing on AgentController!");
@@ -108,14 +139,12 @@ public class AgentController : MonoBehaviour, GridObserver
         // Find the closest plant region
         ClimateRegion targetRegion = climateManager.GetClosetPlantRegion(transform.position);
 
-        if (targetRegion == null)
-        {
-            Debug.Log("No plant regions found!");
+        // If no region is found, do nothing
+        if (targetRegion == null)         
             return;
-        }
 
         // Find closest node fully inside the region to walk to
-        Node targetNode = climateManager.GetCoreNodeInRegion(targetRegion);
+        Node targetNode = climateManager.GetCoreNodeInRegion(targetRegion, this);
 
         // If node exists, set destination to that node's world position
         if (targetNode != null)
@@ -133,6 +162,26 @@ public class AgentController : MonoBehaviour, GridObserver
         }
 
         Node targetNode = currentPath[targetNodeIndex];
+
+        // If another agent is on the next node then wait
+        if (targetNode.occupant != null && targetNode.occupant != this)
+        {
+            blockedTimer += Time.deltaTime;
+
+            // If waited too long, calculate a path around them
+            if (blockedTimer >= blockedWaitTime)
+            {
+                blockedTimer = 0;
+                blockedWaitTime = Random.Range(0.3f, 0.7f);
+                CalculatePath();
+            }
+            return;
+        }
+
+        blockedTimer = 0;
+        targetNode.occupant = this;
+        reservedNode = targetNode;
+
         Vector3 currentWaypoint = targetNode.worldPosition;
 
         // Keep the agent's current height.
@@ -159,7 +208,18 @@ public class AgentController : MonoBehaviour, GridObserver
         if (distanceToWayPoint <= 0.05f)
         {
             transform.position = currentWaypoint;
-            targetNodeIndex++;  
-        }    
+
+            // If we are occupying a node different then in occupiedNode clear
+            // its occupancy and update occupiedNode
+            if (occupiedNode != targetNode && occupiedNode.occupant == this)
+                occupiedNode.occupant = null;
+
+            // Move targetNode from reservedNode to occupiedNode and
+            // reset reservedNode
+            occupiedNode = targetNode;
+            reservedNode = null;
+
+            targetNodeIndex++;
+        }
     }
 }
