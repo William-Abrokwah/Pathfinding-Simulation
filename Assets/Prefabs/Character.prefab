@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7799027818798901866}
   - component: {fileID: 8938629194446881784}
   - component: {fileID: 50179462151008282}
+  - component: {fileID: -3569060719681364691}
   m_Layer: 0
   m_Name: Character
   m_TagString: Untagged
@@ -130,3 +131,17 @@ MonoBehaviour:
   gridManager: {fileID: 0}
   climateManager: {fileID: 0}
   baseSpeed: 3.5
+  ReachedDestination: 0
+  isVehicle: 0
+--- !u!114 &-3569060719681364691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104253534904263596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041b3e1e94214186afd7d2c2894fea5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Character

@@ -3,16 +3,54 @@ using System.Collections.Generic;
 
 public class AgentManager : MonoBehaviour
 {
-    [Header("References")]
+    [Header("Prefabs")]
     public GameObject agentPrefab;
     public GameObject botPrefab;
+
+    [Header("Managers")]
     public GridManager gridManager;
     public ClimateManager climateManager;
-
+    public HouseManager houseManager;
+    
     public List<AgentController> agents = new List<AgentController>();
+    private List<DeliveryBot> bots = new List<DeliveryBot>();
+    private List<Order> pendingOrders = new List<Order>();
 
     // Keeps track of grid nodes that have already been used as spawn positions.
     HashSet<Node> occupiedSpawnNodes = new HashSet<Node>();
+
+    void Update()
+    {
+         // Give the oldest order to the closest idle bot
+        while (pendingOrders.Count > 0)
+        {
+            Order order = pendingOrders[0];
+            DeliveryBot closestBot = null;
+            float closestDistance = float.MaxValue;
+
+            foreach (DeliveryBot bot in bots)
+            {
+                // Skip bots not in idle
+                if (bot.state != BotState.Idle)
+                    continue;
+
+                float distance = Vector3.Distance(bot.transform.position, order.house.transform.position);
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestBot = bot;
+                }
+            }
+
+            // No idle bots, do nothing
+            if (closestBot == null)
+                return;
+
+            // Remove order from list and assign to closest bot
+            pendingOrders.RemoveAt(0);
+            closestBot.AssignOrder(order);
+        }
+    }
 
     public void SpawnCharacters(int n)
     {   
@@ -101,7 +139,38 @@ public class AgentManager : MonoBehaviour
         // Keep track of agent
         agents.Add(agent);
 
+        // If agent is a character assign its managers
+        Character character = agentObject.GetComponent<Character>();
+        if (character != null)
+        {
+            character.agentManager = this;
+            character.houseManager = houseManager;
+        }
+
+        // If agent is a bot assign its managers and add to bots list
+        DeliveryBot bot = agentObject.GetComponent<DeliveryBot>();
+        if (bot != null)
+        {
+            bot.houseManager = houseManager;
+            bot.gridManager = gridManager;
+            bots.Add(bot);
+        }
+
         // Mark this spawn node as occupied so another agent cannot use it.
         occupiedSpawnNodes.Add(spawnNode);
+    }
+
+    public void RequestDelivery(Order order)
+    {
+        pendingOrders.Add(order);
+    }
+
+    public void CancelDelivery(Order order)
+    {
+        pendingOrders.Remove(order);
+
+        // Notify bot that delivery was cancelled
+        if (order.bot != null)
+            order.bot.CancelOrder();
     }
 }

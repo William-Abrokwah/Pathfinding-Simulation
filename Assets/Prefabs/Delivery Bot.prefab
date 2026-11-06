@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 128193812689423801}
   - component: {fileID: 4315851359097416308}
   - component: {fileID: -4446347176388489650}
+  - component: {fileID: 8973318168179706622}
   m_Layer: 0
   m_Name: Delivery Bot
   m_TagString: Untagged
@@ -130,4 +131,20 @@ MonoBehaviour:
   gridManager: {fileID: 0}
   climateManager: {fileID: 0}
   baseSpeed: 3.5
+  ReachedDestination: 0
   isVehicle: 0
+--- !u!114 &8973318168179706622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6066910288260405566}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 326278355fb14478b98941d4dbefc2a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeliveryBot
+  state: 0
+  houseManager: {fileID: 0}
+  gridManager: {fileID: 0}

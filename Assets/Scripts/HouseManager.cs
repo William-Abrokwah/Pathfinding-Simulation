@@ -75,6 +75,10 @@ public class HouseManager : MonoBehaviour
             }
 
             house.size = houseSize;
+            house.gridX = x;
+            house.gridZ = z;
+            house.gridWidth = houseWidth;
+            house.gridDepth = houseDepth;
 
             return house;
         }
@@ -102,5 +106,47 @@ public class HouseManager : MonoBehaviour
             }
         }
         return true;
+    }
+
+    public House GetRandomHouse()
+    {
+        if (houses.Count == 0)
+            return null;
+
+        return houses[Random.Range(0, houses.Count)];
+    }
+
+    // Gets the free node next to the house closest to a position
+    public Node GetFreeNodeNextToHouse(House house, Vector3 fromPosition, AgentController agent)
+    {
+        Node closestNode = null;
+        float closestDistance = float.MaxValue;
+
+        // Loop over the 1-cell perimeter of cells around the house
+        for (int x = house.gridX - 1; x <= house.gridX + house.gridWidth; x++)
+        {
+            for (int z = house.gridZ - 1; z <= house.gridZ + house.gridDepth; z++)
+            {
+                Node node = gridManager.GetNode(x, z);
+
+                // Skip cell if outside the grid, inside the house, on fire
+                if (node == null || !node.isWalkable || node.climateType == ClimateType.Fire)
+                    continue;
+
+                // Skip cell if occupied
+                if (node.occupant != null && node.occupant != agent)
+                    continue;
+
+                // Determining the closest cell to agent
+                float distance = Vector3.Distance(node.worldPosition, fromPosition);
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestNode = node;
+                }
+            }
+        }
+
+        return closestNode;
     }
 }
