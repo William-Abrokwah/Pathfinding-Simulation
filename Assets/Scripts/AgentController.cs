@@ -16,10 +16,20 @@ public class AgentController : MonoBehaviour, GridObserver
     private Vector3 destination;
     private bool hasDestination;
 
+    // The plant region the agent is walking to
+    private ClimateRegion targetPlantRegion;
+
+    // Whether the agent is still heading to a plants region or not
+    private bool headingToPlants;
+
+    // Tracks how long an agent should wait before moving to the closest Plants region
     private float plantCheckTimer;
 
+    // Tracks if agent has reached their destination
+    public bool ReachedDestination;
+
     // The node the agent is on
-    private Node occupiedNode;
+    public Node occupiedNode;
 
     // The next node the agent has claimed
     // Avoids agents walking on the same cell at the same time
@@ -100,6 +110,7 @@ public class AgentController : MonoBehaviour, GridObserver
     {
         destination = target;
         hasDestination = true;
+        ReachedDestination = false;
 
         CalculatePath();
     }
@@ -122,6 +133,13 @@ public class AgentController : MonoBehaviour, GridObserver
     // Sets Destination to a core node in the closest plant region
     public void MoveToClosestPlantRegion()
     {
+        // If heading to a plants region and the region has disappeared, stop moving
+        if (headingToPlants && targetPlantRegion == null)
+        {
+            headingToPlants = false;
+            StopMoving();
+        }
+
         // If still walking to a plant region, do nothing
         if (currentPath != null && targetNodeIndex < currentPath.Count)
             return;
@@ -150,7 +168,20 @@ public class AgentController : MonoBehaviour, GridObserver
         if (targetNode != null)
         {
             SetDestination(targetNode.worldPosition);
+
+            targetPlantRegion = targetRegion;
+            headingToPlants = true;
         }
+    }
+
+    public void StopMoving()
+    {
+        hasDestination = false;
+        ReachedDestination = false;
+
+        // Finish stepping into the node we already claimed
+        currentPath = reservedNode != null ? new List<Node> { reservedNode } : null;
+        targetNodeIndex = 0;
     }
 
     public void MoveAlongPath()
@@ -220,6 +251,10 @@ public class AgentController : MonoBehaviour, GridObserver
             reservedNode = null;
 
             targetNodeIndex++;
+
+            // Reached destination if on the last node of the path
+            if (targetNodeIndex >= currentPath.Count)
+                ReachedDestination = true;
         }
     }
 }
