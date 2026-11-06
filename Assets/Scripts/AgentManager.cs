@@ -5,90 +5,103 @@ public class AgentManager : MonoBehaviour
 {
     [Header("References")]
     public GameObject agentPrefab;
+    public GameObject botPrefab;
     public GridManager gridManager;
     public ClimateManager climateManager;
 
     public List<AgentController> agents = new List<AgentController>();
 
-    public void SpawnAgents(int n)
+    // Keeps track of grid nodes that have already been used as spawn positions.
+    HashSet<Node> occupiedSpawnNodes = new HashSet<Node>();
+
+    public void SpawnCharacters(int n)
     {   
-        // Keeps track of grid nodes that have already been used as spawn positions.
-        HashSet<Node> occupiedSpawnNodes = new HashSet<Node>();
-
-        // Limit the number of attempts to find a valid spawn position for each agent.
-        // To prevent infinite loop.
-        int maxAttempts = n * 100;
-
         for (int i = 0; i < n; i++)
         {   
-            Node spawnNode = null;
+            SpawnAgent(agentPrefab, false);
+        }
+    }
 
-            // Try to find an available spawn position for the current agent.
-            for (int attempt = 0; attempt < maxAttempts; attempt++)
-            {
-                // Choose a random grid cell.
-                int randomX = Random.Range(0, gridManager.gridWidth);
-                int randomZ = Random.Range(0, gridManager.gridHeight);
+    public void SpawnBots(int n)
+    {
+        for (int i = 0; i < n; i++)
+        {  
+            SpawnAgent(botPrefab, true);
+        }
+    }
 
-                // Get the node at the randomly selected grid coordinates.
-                Node nodeCandidate = gridManager.GetNode(randomX, randomZ);
+    public void SpawnAgent(GameObject prefab, bool isVehicle)
+    {
+        Node spawnNode = null;
 
-                // Skip the candidate if it does not exist or cannot be walked on.
-                if (nodeCandidate == null || !nodeCandidate.isWalkable)
-                    continue;
+        int maxAttempts = 1000;
 
-                // Skip the candidate if another agent is alreadly spawning on this cell.
-                if (occupiedSpawnNodes.Contains(nodeCandidate))
-                    continue;
-                
-                spawnNode = nodeCandidate;
-                break;
-            }
+        // Try to find an available spawn position for the current agent.
+        for (int attempt = 0; attempt < maxAttempts; attempt++)
+        {
+            // Choose a random grid cell.
+            int randomX = Random.Range(0, gridManager.gridWidth);
+            int randomZ = Random.Range(0, gridManager.gridHeight);
 
-            // If no valid position was found, skip this agent.
-            if (spawnNode == null)
-            {
-                Debug.LogWarning(
-                    "Could not find a valid spawn position for agent " + i
-                );
+            // Get the node at the randomly selected grid coordinates.
+            Node nodeCandidate = gridManager.GetNode(randomX, randomZ);
+
+            // Skip the candidate if it does not exist or cannot be walked on.
+            if (nodeCandidate == null || !nodeCandidate.isWalkable)
                 continue;
-            }
 
-            // Get the node's world position and raise the agent slightly above the grid.
-            Vector3 spawnPosition = spawnNode.worldPosition;
-            spawnPosition.y = 1f;
-
-            // Create the agent at the selected spawn position.
-            GameObject agentObject = Instantiate(
-                agentPrefab,
-                spawnPosition,
-                Quaternion.identity
-            );
-
-            // Make sure the prefab has an AgentController component.
-            AgentController agent = agentObject.GetComponent<AgentController>();
-
-            if (agent == null)
-            {
-                Debug.LogError(
-                    "Agent prefab is missing AgentController!"
-                );
-
-                Destroy(agentObject);
+            // Skip the candidate if another agent is alreadly spawning on this cell.
+            if (occupiedSpawnNodes.Contains(nodeCandidate))
                 continue;
-            }
-
-            // Give the agent references to the grid and climate managers.
-            agent.SetGridManager(gridManager);
-            agent.SetClimateManager(climateManager);
-
-            // Keep track of agent
-            agents.Add(agent);
-
-            // Mark this spawn node as occupied so another agent cannot use it.
-            occupiedSpawnNodes.Add(spawnNode);
+            
+            spawnNode = nodeCandidate;
+            break;
         }
 
-        Debug.Log("Spawned " + agents.Count + " agents.");
+        // If no valid position was found, skip this agent.
+        if (spawnNode == null)
+        {
+            Debug.LogWarning(
+                "Could not find a valid spawn position for the agent"
+            );
+            return;
+        }
+
+        // Get the node's world position and raise the agent slightly above the grid.
+        Vector3 spawnPosition = spawnNode.worldPosition;
+        spawnPosition.y = prefab.transform.localScale.y;
+
+        // Create the agent at the selected spawn position.
+        GameObject agentObject = Instantiate(
+            prefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        // Make sure the prefab has an AgentController component.
+        AgentController agent = agentObject.GetComponent<AgentController>();
+
+        if (agent == null)
+        {
+            Debug.LogError(
+                "Agent prefab is missing AgentController!"
+            );
+
+            Destroy(agentObject);
+            return;
+        }
+
+        // Assigning whther the agent is a vehicle or not
+        agent.isVehicle = isVehicle;
+
+        // Give the agent references to the grid and climate managers.
+        agent.SetGridManager(gridManager);
+        agent.SetClimateManager(climateManager);
+
+        // Keep track of agent
+        agents.Add(agent);
+
+        // Mark this spawn node as occupied so another agent cannot use it.
+        occupiedSpawnNodes.Add(spawnNode);
     }
 }

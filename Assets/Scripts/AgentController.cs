@@ -18,16 +18,21 @@ public class AgentController : MonoBehaviour, GridObserver
 
     private float plantCheckTimer;
 
+    public bool isVehicle;
+
     void Update()
     {
-        plantCheckTimer -= Time.deltaTime;
-
-        // Check if the timer has counted down to zero or below.
-        // If true, reset timer to 1s and move to closest plant region
-        if (plantCheckTimer <= 0)
+        if (!isVehicle)
         {
-            plantCheckTimer = 1f;
-            MoveToClosestPlantRegion();
+            plantCheckTimer -= Time.deltaTime;
+
+            // Check if the timer has counted down to zero or below.
+            // If true, reset timer to 1s and move to closest plant region
+            if (plantCheckTimer <= 0)
+            {
+                plantCheckTimer = 1f;
+                MoveToClosestPlantRegion();
+            }
         }
 
         // Move along the path every frame

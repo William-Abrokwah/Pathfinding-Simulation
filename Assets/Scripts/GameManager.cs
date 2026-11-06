@@ -10,8 +10,7 @@ public class GameManager : MonoBehaviour
     
     [Header("Settings")]
     public int numberOfRegions = 10;
-    public int numberOfHouses = 10;
-    public int numberOfAgents = 5;
+    public int n = 10;
 
     public void Awake()
     {
@@ -20,8 +19,9 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        houseManager.SpawnHouses(numberOfHouses);
+        houseManager.SpawnHouses(n);
         climateManager.SpawnInitialRegions(numberOfRegions);
-        agentManager.SpawnAgents(numberOfAgents);
+        agentManager.SpawnCharacters(n);
+        agentManager.SpawnBots(n);
     }
 }

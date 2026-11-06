@@ -153,8 +153,7 @@ MonoBehaviour:
   houseManager: {fileID: 2082118211}
   agentManager: {fileID: 184663860}
   numberOfRegions: 10
-  numberOfHouses: 10
-  numberOfAgents: 10
+  n: 10
 --- !u!4 &158226790
 Transform:
   m_ObjectHideFlags: 0
@@ -204,6 +203,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AgentManager
   agentPrefab: {fileID: 104253534904263596, guid: ffce41a323e8ecb4f952aecf1273c414, type: 3}
+  botPrefab: {fileID: 6066910288260405566, guid: e8684380152925c42a6cd91ca85326ad, type: 3}
   gridManager: {fileID: 1001845125}
   climateManager: {fileID: 1338997803}
   agents: []
