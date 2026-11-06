@@ -226,7 +226,11 @@ public class ClimateManager : MonoBehaviour
         float closestDistance = float.MaxValue;
 
         foreach (ClimateRegion region in plantRegions)
-        {
+        {   
+            // Skip regions that are already full
+            if (!region.HasCapacity())
+                continue;
+                
             // Distance from position to region's center
             float distance = Vector2.Distance(
                 new Vector2(position.x, position.z),

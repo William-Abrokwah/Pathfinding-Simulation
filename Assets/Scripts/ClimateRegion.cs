@@ -121,4 +121,25 @@ public class ClimateRegion : MonoBehaviour
         // Point is inside
         return true;
     }
+
+    // Region's capacity is half the # of walkable nodes
+    public bool HasCapacity()
+    {
+        int walkableNodes = 0;
+        int occupiedNodes = 0;
+
+        foreach (Node node in regionNodes)
+        {   
+            // skip if node is not walkable
+            if (!node.isWalkable)
+                continue;
+
+            walkableNodes++;
+
+            if (node.occupant != null)
+                occupiedNodes++;
+        }
+
+        return occupiedNodes < Mathf.Max(1, walkableNodes / 2);
+    }
 }
