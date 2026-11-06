@@ -14,10 +14,9 @@ public class Node
     public Node parent;
 
     public bool isWalkable;
-    public bool isOnFire;
-    public bool isInClimateRegion;
+    public ClimateType climateType = ClimateType.None;
     public float costMultiplier;
-
+    
     // Will track dynamic occupancy later
 
     public Node(Vector3 worldPosition, int x, int z)
@@ -28,9 +27,19 @@ public class Node
         this.z = z;
         
         isWalkable = true;
-        isOnFire = false;
-        isInClimateRegion = false;
         costMultiplier = 1f;
+        climateType = ClimateType.None;
+    }
+
+    public float GetCostMultiplier(bool isVehicle)
+    {
+        // Vehicles shouldn't be affected by plants
+        if (isVehicle && climateType == ClimateType.Plants)
+        {
+            return 1f;
+        }
+
+        return costMultiplier;
     }
 
     public float FCost()

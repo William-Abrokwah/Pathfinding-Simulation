@@ -2,13 +2,13 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public enum ClimateType {
-    Flood, Desert, Plants, Fire
+    Flood, Desert, Plants, Fire, None
 }
 
 public class ClimateRegion : MonoBehaviour
 {
     [Header("Region")]
-    public ClimateType regionType;
+    public ClimateType climateType;
 
     [Range(3, 6)]
     public int numberOfSides;
@@ -41,7 +41,7 @@ public class ClimateRegion : MonoBehaviour
         {
             node.isOnFire = false;
             node.costMultiplier = 1f;
-            node.isInClimateRegion = false;
+            node.climateType = ClimateType.None;
         }
 
         regionNodes.Clear();
@@ -53,7 +53,7 @@ public class ClimateRegion : MonoBehaviour
 
     public void Initialize(ClimateType type, int sides, float size, Color color) 
     {
-        regionType = type;
+        climateType = type;
         numberOfSides = sides;
         radius = size;
 

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public static class AStar
 {
-    public static List<Node> FindPath(GridManager gridManager, Vector3 startPos, Vector3 targetPos)
+    public static List<Node> FindPath(GridManager gridManager, Vector3 startPos, Vector3 targetPos, bool isVehicle)
     {
         // Get the grid nodes for starting position and destination.
         Node startNode = gridManager.GetNodeFromWorldPosition(startPos);
@@ -17,7 +17,14 @@ public static class AStar
         if (!startNode.isWalkable || !targetNode.isWalkable)
             return null;
 
-        bool startingInsideFire = startNode.isOnFire;
+        // Check if starting inside a Fire region
+        bool startingInsideFire;
+        if (startNode.climateType == ClimateType.Fire){
+            startingInsideFire = true;
+        }
+        else {
+            startingInsideFire = false;
+        }
 
         // Reset pathfinding information from any previous A* search.
         ResetAllNodeInfo(gridManager);
@@ -58,7 +65,7 @@ public static class AStar
             foreach (Node neighbour in gridManager.GetNodeNeighbours(currentNode))
             {
                 // Skip fire nodes unless the agent started inside a fire region.
-                if (neighbour.isOnFire && !startingInsideFire)
+                if ((neighbour.climateType == ClimateType.Fire) && !startingInsideFire)
                     continue;
 
                 // Skip nodes that cannot be traversed.
@@ -68,7 +75,7 @@ public static class AStar
                 // Calculate the tentative G cost of reaching this neighbour.
                 float tempGCostToNeighbour = 
                     currentNode.gCost + 
-                    CalculateDistance(currentNode, neighbour) * neighbour.costMultiplier;
+                    CalculateDistance(currentNode, neighbour) * neighbour.GetCostMultiplier(isVehicle);
 
                 //  if this route is cheaper than Only update the neighbour its previous route.
                 if (tempGCostToNeighbour < neighbour.gCost)

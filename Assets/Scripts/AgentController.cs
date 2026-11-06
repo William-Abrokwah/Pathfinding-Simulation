@@ -92,7 +92,7 @@ public class AgentController : MonoBehaviour, GridObserver
 
     public void CalculatePath()
     {
-        currentPath = AStar.FindPath(gridManager, transform.position, destination);
+        currentPath = AStar.FindPath(gridManager, transform.position, destination, isVehicle);
         targetNodeIndex = 0;
     }
 
@@ -139,9 +139,15 @@ public class AgentController : MonoBehaviour, GridObserver
         currentWaypoint.y = transform.position.y;
 
         // Adjust movement speed based on terrain
-        float movementSpeed = targetNode.isOnFire 
-            ? baseSpeed 
-            : baseSpeed / targetNode.costMultiplier;
+        float movementSpeed;
+        if (targetNode.climateType == ClimateType.Fire)
+        {
+            movementSpeed = baseSpeed;
+        } 
+        else 
+        {
+            movementSpeed = baseSpeed / targetNode.GetCostMultiplier(isVehicle);
+        }
 
         // Move towards waypoint
         transform.position = Vector3.MoveTowards(transform.position, currentWaypoint, movementSpeed * Time.deltaTime);

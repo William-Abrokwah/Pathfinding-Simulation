@@ -109,7 +109,7 @@ public class ClimateManager : MonoBehaviour
             climateRegions.Add(region);
 
             // Add Plants region to plantRegions
-            if (region.regionType == ClimateType.Plants)
+            if (region.climateType == ClimateType.Plants)
                 plantRegions.Add(region);
 
             return region;
@@ -153,7 +153,7 @@ public class ClimateManager : MonoBehaviour
         climateRegions.Remove(region);
 
         // If region is a Plants region, remove also from plantsRegions
-        if (region.regionType == ClimateType.Plants)
+        if (region.climateType == ClimateType.Plants)
             plantRegions.Remove(region);
 
         Destroy(region.gameObject);
@@ -174,26 +174,28 @@ public class ClimateManager : MonoBehaviour
             // If a node is in a region, add node to region's list, and update node's properties accordingly
             if (region.ContainsPoint(node.worldPosition))
             {                  
-                node.isInClimateRegion = true;
                 region.AddNodeToRegion(node);
                 
-                switch(region.regionType)
+                switch(region.climateType)
                 {
                     case ClimateType.Fire:
-                        node.isOnFire = true;
-                        node.costMultiplier = float.MaxValue;
+                        node.costMultiplier = 1f;
+                        node.climateType = ClimateType.Fire;
                         break;
 
                     case ClimateType.Flood:
                         node.costMultiplier = 4f;
+                        node.climateType = ClimateType.Flood;
                         break;
 
                     case ClimateType.Desert:
                         node.costMultiplier = 2f;
+                        node.climateType = ClimateType.Desert;
                         break;
 
                     case ClimateType.Plants:
                         node.costMultiplier = 0.67f;
+                        node.climateType = ClimateType.Plants;
                         break;
                 }
             }
@@ -205,9 +207,8 @@ public class ClimateManager : MonoBehaviour
         // Reset all nodes
         foreach (Node node in gridManager.grid)
         {
-            node.isOnFire = false;
             node.costMultiplier = 1f;
-            node.isInClimateRegion = false;
+            node.climateType = ClimateType.None;
         }
 
         // Apply active region effects

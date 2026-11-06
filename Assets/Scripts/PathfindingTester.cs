@@ -54,7 +54,7 @@ public class PathfindingTester : MonoBehaviour
             {
                 Node node = gridManager.GetNode(x, z);
 
-                if (node != null && node.isInClimateRegion)
+                if (node != null && node.climateType != ClimateType.None)
                 {
                     Gizmos.DrawCube(
                         node.worldPosition,
